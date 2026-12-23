@@ -1,0 +1,248 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  min-height: 100vh;
+  color: #2d3142;
+}
+
+.home {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.home h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  margin-bottom: 40px;
+  color: #4f5d75;
+}
+
+.game-cards {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.game-card {
+  display: block;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 32px 24px;
+  text-decoration: none;
+  color: #2d3142;
+  box-shadow: 0 8px 20px rgba(45, 49, 66, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border: 3px solid transparent;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(45, 49, 66, 0.18);
+}
+
+.game-card.flags {
+  border-color: #ff6b6b;
+}
+
+.game-card.capitals {
+  border-color: #4ecdc4;
+}
+
+.game-card .emoji {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.game-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.game-card p {
+  margin: 0;
+  color: #4f5d75;
+}
+
+.quiz {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+
+.back-link {
+  color: #4f5d75;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.quiz h1 {
+  font-size: 2.2rem;
+  margin: 12px 0 24px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 8px 20px rgba(45, 49, 66, 0.12);
+}
+
+.progress {
+  font-weight: 600;
+  color: #4f5d75;
+  margin-bottom: 8px;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #e9ecef;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b6b, #feca57);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.prompt {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.prompt .flag-img {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(45, 49, 66, 0.2);
+}
+
+.prompt .country-name {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.option {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 2px solid #dfe4ea;
+  background: #f8f9fa;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  color: #2d3142;
+}
+
+.option:hover:not(:disabled) {
+  background: #e9ecef;
+  transform: scale(1.02);
+}
+
+.option.correct {
+  background: #d4edda;
+  border-color: #28a745;
+  color: #155724;
+}
+
+.option.wrong {
+  background: #f8d7da;
+  border-color: #dc3545;
+  color: #721c24;
+}
+
+.feedback {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.feedback p {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #ff6b6b;
+  color: #ffffff;
+}
+
+.btn.primary:hover {
+  background: #ee5253;
+}
+
+.result-card {
+  text-align: center;
+}
+
+.score-big {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+.result-text {
+  color: #4f5d75;
+  font-size: 1.1rem;
+}
+
+.review {
+  text-align: left;
+  background: #f8f9fa;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+
+.review ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.review li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 480px) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+}
