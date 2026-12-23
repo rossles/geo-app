@@ -8,15 +8,15 @@ import { cities, City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
 
 const START_POSITION: LatLng = { lat: 52.0907, lng: 5.1214 };
-const ZOOM = 12;
+const ZOOM = 11;
 const SPEED_M_PER_S = 8000;
 const ARRIVAL_RADIUS_KM = 10;
 const TARGET_MIN_KM = 30;
 const TARGET_MAX_KM = 200;
 const REACHABLE_FACTOR = 0.85;
 const MARKER_VISIBLE_KM = 25;
-const START_SECONDS = 30;
-const BONUS_SECONDS = 30;
+const START_SECONDS = 20;
+const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
 const STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
@@ -56,7 +56,6 @@ type Score = { name: string; seconds: number };
 
 type Hud = {
   timeLeft: number;
-  distance: number;
   target: City | null;
   visited: number;
   elapsed: number;
@@ -119,7 +118,6 @@ export default function HelicopterGame() {
   const [difficulty, setDifficulty] = useState<DifficultyId>("medium");
   const [hud, setHud] = useState<Hud>({
     timeLeft: START_SECONDS,
-    distance: 0,
     target: null,
     visited: 0,
     elapsed: 0,
@@ -254,7 +252,6 @@ export default function HelicopterGame() {
       const current = targetRef.current;
       setHud({
         timeLeft: Math.max(0, timeLeftRef.current),
-        distance: current ? distanceKm(pos, current) : 0,
         target: current,
         visited: visitedRef.current,
         elapsed: elapsedRef.current,
@@ -290,9 +287,21 @@ export default function HelicopterGame() {
 
     const icon = L.divIcon({
       className: "heli-icon",
-      html: "<span>🚁</span>",
-      iconSize: [40, 40],
-      iconAnchor: [20, 20],
+      html: `<span><svg viewBox="0 0 64 64" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+        <g class="heli-rotor">
+          <circle cx="32" cy="32" r="25" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+          <line x1="32" y1="7" x2="32" y2="57" stroke="#2d3142" stroke-width="3" stroke-linecap="round"/>
+          <line x1="7" y1="32" x2="57" y2="32" stroke="#2d3142" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <line x1="24" y1="24" x2="24" y2="46" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="40" y1="24" x2="40" y2="46" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="30.5" y="40" width="3" height="18" fill="#2d3142"/>
+        <line x1="26" y1="58" x2="38" y2="58" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="32" cy="34" rx="7" ry="12" fill="#e17055" stroke="#2d3142" stroke-width="1.5"/>
+        <ellipse cx="32" cy="27" rx="4.5" ry="5" fill="#a8edea" stroke="#2d3142" stroke-width="1.2"/>
+      </svg></span>`,
+      iconSize: [56, 56],
+      iconAnchor: [28, 28],
     });
     heliRef.current = L.marker([posRef.current.lat, posRef.current.lng], {
       icon,
@@ -334,7 +343,6 @@ export default function HelicopterGame() {
     setFinalStats({ seconds: 0, visited: 0 });
     setHud({
       timeLeft: START_SECONDS,
-      distance: distanceKm(posRef.current, target),
       target,
       visited: 0,
       elapsed: 0,
@@ -380,7 +388,7 @@ export default function HelicopterGame() {
         </div>
         <div className="heli-target">
           {hud.target
-            ? `🎯 ${hud.target.name}, ${hud.target.country} · 📍 ${Math.round(hud.distance)} km`
+            ? `🎯 ${hud.target.name}, ${hud.target.country}`
             : "🎯 —"}
         </div>
         <div className="heli-stats">
@@ -405,9 +413,9 @@ export default function HelicopterGame() {
                 houd jij het vol?
               </p>
               <p>
-                <strong>Besturing:</strong> pijltjestoetsen of WASD. De
-                afstand tot je doel staat bovenin; vanaf {MARKER_VISIBLE_KM}{" "}
-                km zie je de landingscirkel verschijnen.
+                <strong>Besturing:</strong> pijltjestoetsen of WASD. Je ziet
+                alleen welke stad je moet zoeken; vanaf {MARKER_VISIBLE_KM} km
+                verschijnt de landingscirkel op de kaart.
               </p>
               <h3>Kies je niveau</h3>
               <div className="heli-levels">

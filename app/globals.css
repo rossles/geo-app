@@ -334,10 +334,20 @@ body {
 
 .heli-icon span {
   display: inline-block;
-  font-size: 34px;
-  line-height: 40px;
-  width: 40px;
-  text-align: center;
+  width: 56px;
+  height: 56px;
+}
+
+.heli-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heli-spin 0.6s linear infinite;
+}
+
+@keyframes heli-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .heli-save {
