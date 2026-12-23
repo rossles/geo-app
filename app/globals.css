@@ -134,9 +134,16 @@ body {
   margin-bottom: 24px;
 }
 
-.prompt .flag-img {
+.flag-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  height: 220px;
+  margin: 12px auto 0;
   border-radius: 12px;
+  overflow: hidden;
   box-shadow: 0 4px 12px rgba(45, 49, 66, 0.2);
+  background: #f8f9fa;
 }
 
 .prompt .country-name {

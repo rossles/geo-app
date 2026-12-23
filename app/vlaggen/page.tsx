@@ -16,14 +16,16 @@ export default function VlaggenPage() {
       renderPrompt={(country) => (
         <div>
           <p>Welk land hoort bij deze vlag?</p>
-          <Image
-            className="flag-img"
-            src={`https://flagcdn.com/w320/${country.code}.png`}
-            alt="Te raden vlag"
-            width={320}
-            height={213}
-            priority
-          />
+          <div className="flag-wrapper">
+            <Image
+              src={`https://flagcdn.com/w320/${country.code}.png`}
+              alt="Te raden vlag"
+              fill
+              sizes="(max-width: 640px) 90vw, 320px"
+              style={{ objectFit: "contain" }}
+              priority
+            />
+          </div>
         </div>
       )}
       renderReviewItem={(q: Question) => (
