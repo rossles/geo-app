@@ -11,7 +11,7 @@ Een geografisch spel gebouwd met Next.js: bestuur een helikopter boven Europa en
   - Stadsgrootte: 🌱 makkelijk (alleen grote steden 500.000+, goed herkenbaar) · 🌿 gemiddeld (250.000+) · 🔥 moeilijk (ook kleinere steden 100.000+, lastiger te vinden).
   - Landingsstraal: 15, 10 of 5 km. De landingscirkel fadet geleidelijk in zodra je dichtbij komt.
 - Bestemmingen en startplaatsen liggen tot uiterlijk 40° oosterlengte (ongeveer Moskou). De laatste 10 bestemmingen worden uitgesloten bij de volgende keuze.
-- De **HUD** toont resttijd, bestemming, niveau, straal, bereikte steden, gevlogen kilometers, overlevingstijd en via reverse geocoding (Nominatim) boven welke plaats, provincie en land je vliegt.
+- De **HUD** verschijnt alleen tijdens het vliegen en na game over (niet op het startscherm) en heeft twee rijen: boven de locatie (plaats · provincie · land, via Nominatim) en de vluchtstatistieken, onder in grote tekst de resterende seconden en de bestemming. De stijl gebruikt het lettertype Inter.
 - **Full screen:** met de knop ⛶ Full screen in de HUD speelt het spel schermvullend (Esc of de knop verlaat weer). Op browsers zonder Fullscreen API (bijv. iPhone Safari) is de knop verborgen.
 - **Hintpijlen (optie op het startscherm, standaard aan):** elke 10 seconden verschijnt kort (1,8 s, met snelle fade) een grote, half-transparante pijl (120 px) in een van de 8 richtingen rond de helikopter — noord, noordoost, oost, zuidoost, zuid, zuidwest, west of noordwest — afhankelijk van waar de bestemming het dichtst bij ligt.
 - Bij **game over** zoomt de kaart uit naar helikopter + gemiste bestemming, met stippellijn en gecentreerd naambordje. Eerst verschijnt een korte melding, na 4 seconden het scorepaneel.

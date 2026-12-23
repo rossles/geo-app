@@ -644,40 +644,46 @@ export default function HelicopterGame() {
 
   return (
     <main ref={pageRef} className="quiz heli-page">
-      <div className="heli-hud">
-        <div
-          className={
-            phase === "playing" && hud.timeLeft <= 10
-              ? "heli-time low"
-              : "heli-time"
-          }
-        >
-          ⏱️ {Math.ceil(hud.timeLeft)}s
-        </div>
-        <div className="heli-target">
-          {hud.target
-            ? `🎯 ${hud.target.name}, ${hud.target.country}`
-            : "🎯 —"}
-        </div>
-        <div className="heli-stats">
-          {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km · ✅{" "}
-          {hud.visited} steden · 🚁 {Math.round(hud.km)} km · 🕐{" "}
-          {Math.floor(hud.elapsed)}s
-        </div>
-        {fullscreenSupported && (
-          <button className="heli-fullscreen" onClick={toggleFullscreen}>
-            {isFullscreen ? "⛶ Verkleinen" : "⛶ Full screen"}
-          </button>
-        )}
-        {location && (
-          <div className="heli-location">
-            📍{" "}
-            {[location.place, location.province, location.country]
-              .filter(Boolean)
-              .join(" · ")}
+      {phase !== "start" && (
+        <div className="heli-hud">
+          <div className="heli-hud-top">
+            <div className="heli-location">
+              📍{" "}
+              {location
+                ? [location.place, location.province, location.country]
+                    .filter(Boolean)
+                    .join(" · ")
+                : "locatie bepalen…"}
+            </div>
+            <div className="heli-stats">
+              {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km · ✅{" "}
+              {hud.visited} steden · 🚁 {Math.round(hud.km)} km · 🕐{" "}
+              {Math.floor(hud.elapsed)}s
+            </div>
+            {fullscreenSupported && (
+              <button className="heli-fullscreen" onClick={toggleFullscreen}>
+                {isFullscreen ? "⛶ Verkleinen" : "⛶ Full screen"}
+              </button>
+            )}
           </div>
-        )}
-      </div>
+          <div className="heli-hud-bottom">
+            <div
+              className={
+                phase === "playing" && hud.timeLeft <= 10
+                  ? "heli-time low"
+                  : "heli-time"
+              }
+            >
+              ⏱️ {Math.ceil(hud.timeLeft)}s
+            </div>
+            <div className="heli-target">
+              {hud.target
+                ? `🎯 ${hud.target.name}, ${hud.target.country}`
+                : "🎯 —"}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="heli-container">
         {phase !== "start" && (
