@@ -137,7 +137,10 @@ export default function HelicopterGame() {
   const [saved, setSaved] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
+  const miniMapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const miniMapRef = useRef<L.Map | null>(null);
+  const miniRectRef = useRef<L.Rectangle | null>(null);
   const heliRef = useRef<L.Marker | null>(null);
   const circleRef = useRef<L.Circle | null>(null);
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
@@ -152,8 +155,23 @@ export default function HelicopterGame() {
   const lastTsRef = useRef(0);
   const hudLastRef = useRef(0);
 
+  function destroyMap() {
+    cancelAnimationFrame(frameRef.current);
+    mapRef.current?.remove();
+    mapRef.current = null;
+    heliRef.current = null;
+    circleRef.current = null;
+    miniMapRef.current?.remove();
+    miniMapRef.current = null;
+    miniRectRef.current = null;
+  }
+
   useEffect(() => {
     setScores(loadScores());
+  }, []);
+
+  useEffect(() => {
+    return () => destroyMap();
   }, []);
 
   useEffect(() => {
@@ -286,12 +304,14 @@ export default function HelicopterGame() {
   }
 
   useEffect(() => {
-    if (phase !== "playing" || !mapContainerRef.current) return;
+    if (phase !== "playing" || !mapContainerRef.current || mapRef.current) {
+      return;
+    }
 
     const map = L.map(mapContainerRef.current, {
       center: [posRef.current.lat, posRef.current.lng],
       zoom: ZOOM,
-      minZoom: ZOOM,
+      minZoom: 3,
       maxZoom: ZOOM,
       zoomControl: false,
       scrollWheelZoom: false,
@@ -308,6 +328,44 @@ export default function HelicopterGame() {
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
     }).addTo(map);
     mapRef.current = map;
+
+    if (miniMapContainerRef.current && !miniMapRef.current) {
+      const mini = L.map(miniMapContainerRef.current, {
+        center: [54, 15],
+        zoom: 3,
+        minZoom: 3,
+        maxZoom: 3,
+        zoomControl: false,
+        scrollWheelZoom: false,
+        dragging: false,
+        doubleClickZoom: false,
+        boxZoom: false,
+        keyboard: false,
+        touchZoom: false,
+      });
+      mini.attributionControl.setPrefix(false);
+      L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+        {
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: "abcd",
+          maxZoom: 19,
+        }
+      ).addTo(mini);
+      miniMapRef.current = mini;
+      miniRectRef.current = L.rectangle(map.getBounds(), {
+        color: "#e17055",
+        weight: 2,
+        fillColor: "#e17055",
+        fillOpacity: 0.15,
+      }).addTo(mini);
+      map.on("move", () => {
+        if (miniRectRef.current && mapRef.current) {
+          miniRectRef.current.setBounds(mapRef.current.getBounds());
+        }
+      });
+    }
 
     const icon = L.divIcon({
       className: "heli-icon",
@@ -336,18 +394,53 @@ export default function HelicopterGame() {
     lastTsRef.current = performance.now();
     hudLastRef.current = 0;
     frameRef.current = requestAnimationFrame(loop);
+  }, [phase]);
 
-    return () => {
-      cancelAnimationFrame(frameRef.current);
-      map.remove();
-      mapRef.current = null;
-      heliRef.current = null;
-      circleRef.current = null;
-    };
+  useEffect(() => {
+    if (phase !== "gameover") return;
+    const map = mapRef.current;
+    const target = targetRef.current;
+    if (!map || !target) return;
+
+    const pos = posRef.current;
+    L.polyline(
+      [
+        [pos.lat, pos.lng],
+        [target.lat, target.lng],
+      ],
+      { color: "#e17055", weight: 3, dashArray: "8 8", opacity: 0.9 }
+    ).addTo(map);
+    L.circle([target.lat, target.lng], {
+      radius: radiusRef.current * 1000,
+      color: "#e17055",
+      weight: 2,
+      fillColor: "#fdcb6e",
+      fillOpacity: 0.5,
+    }).addTo(map);
+    L.marker([target.lat, target.lng], {
+      icon: L.divIcon({
+        className: "heli-target-label",
+        html: `<span>🎯 ${target.name}</span>`,
+        iconSize: [140, 24],
+        iconAnchor: [70, 12],
+      }),
+      interactive: false,
+    }).addTo(map);
+
+    const bounds = L.latLngBounds(
+      [pos.lat, pos.lng],
+      [target.lat, target.lng]
+    );
+    map.flyToBounds(bounds, {
+      padding: [60, 60],
+      duration: 1.5,
+      maxZoom: ZOOM,
+    });
   }, [phase]);
 
   function startGame() {
     const level = DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
+    destroyMap();
     keysRef.current.clear();
 
     const pool = cities.filter((c) => c.population >= level.minPopulation);
@@ -376,6 +469,11 @@ export default function HelicopterGame() {
       elapsed: 0,
     });
     setPhase("playing");
+  }
+
+  function goToStart() {
+    destroyMap();
+    setPhase("start");
   }
 
   const lowestScore =
@@ -430,8 +528,11 @@ export default function HelicopterGame() {
       </div>
 
       <div className="heli-container">
-        {phase === "playing" && (
-          <div ref={mapContainerRef} className="heli-map" />
+        {phase !== "start" && (
+          <>
+            <div ref={mapContainerRef} className="heli-map" />
+            <div ref={miniMapContainerRef} className="heli-minimap" />
+          </>
         )}
 
         {phase === "start" && (
@@ -448,7 +549,9 @@ export default function HelicopterGame() {
               <p>
                 <strong>Besturing:</strong> pijltjestoetsen of WASD. Je ziet
                 alleen welke stad je moet zoeken; zodra je dichtbij bent
-                verschijnt de landingscirkel op de kaart.
+                verschijnt de landingscirkel op de kaart. Rechtsboven zie je
+                een overzichtskaartje van Europa met een blokje dat jouw
+                kaartbeeld laat zien.
               </p>
 
               <p className="heli-option-label">Stadsgrootte</p>
@@ -498,7 +601,7 @@ export default function HelicopterGame() {
         )}
 
         {phase === "gameover" && (
-          <div className="heli-overlay">
+          <div className="heli-overlay gameover">
             <div className="card heli-panel">
               <h2>Brandstof op!</h2>
               <p className="score-big">
@@ -538,10 +641,7 @@ export default function HelicopterGame() {
                 <button className="btn primary" onClick={startGame}>
                   Nog een vlucht
                 </button>
-                <button
-                  className="btn secondary"
-                  onClick={() => setPhase("start")}
-                >
+                <button className="btn secondary" onClick={goToStart}>
                   Kies ander niveau
                 </button>
               </div>
