@@ -182,8 +182,6 @@ export default function HelicopterGame() {
   const mapRef = useRef<L.Map | null>(null);
   const heliRef = useRef<L.Marker | null>(null);
   const circleRef = useRef<L.Circle | null>(null);
-  const cityLabelsRef = useRef<L.LayerGroup | null>(null);
-  const lastLabelUpdateRef = useRef(0);
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
   const targetRef = useRef<City | null>(null);
   const minPopulationRef = useRef(250_000);
@@ -211,7 +209,6 @@ export default function HelicopterGame() {
     mapRef.current = null;
     heliRef.current = null;
     circleRef.current = null;
-    cityLabelsRef.current = null;
   }
 
   useEffect(() => {
@@ -499,47 +496,6 @@ export default function HelicopterGame() {
       zIndexOffset: 1000,
     }).addTo(map);
 
-    cityLabelsRef.current = L.layerGroup().addTo(map);
-    const updateCityLabels = () => {
-      const now = performance.now();
-      if (now - lastLabelUpdateRef.current < 500) return;
-      lastLabelUpdateRef.current = now;
-      const group = cityLabelsRef.current;
-      const currentMap = mapRef.current;
-      if (!group || !currentMap) return;
-      group.clearLayers();
-      const bounds = currentMap.getBounds().pad(0.2);
-      const targetName = targetRef.current?.name;
-      for (const city of cities) {
-        if (city.lng > MAX_LNG) continue;
-        if (!bounds.contains([city.lat, city.lng])) continue;
-        const isTarget = city.name === targetName;
-        L.circleMarker([city.lat, city.lng], {
-          radius: isTarget ? 5 : 3,
-          color: isTarget ? "#e17055" : "#4a5568",
-          weight: 1.5,
-          fillColor: isTarget ? "#e17055" : "#ffffff",
-          fillOpacity: 1,
-          interactive: false,
-        }).addTo(group);
-        L.marker([city.lat, city.lng], {
-          icon: L.divIcon({
-            className: isTarget
-              ? "heli-city-label target"
-              : "heli-city-label",
-            html: `<span>${city.name}</span>`,
-            iconSize: [0, 0],
-            iconAnchor: [0, 0],
-          }),
-          interactive: false,
-          keyboard: false,
-          zIndexOffset: isTarget ? 500 : 0,
-        }).addTo(group);
-      }
-    };
-    updateCityLabels();
-    map.on("move", updateCityLabels);
-
     lastTsRef.current = performance.now();
     lastHintRef.current = performance.now();
     hudLastRef.current = 0;
@@ -757,6 +713,17 @@ export default function HelicopterGame() {
 
         {phase === "start" && (
           <div className="heli-overlay start">
+            <div className="heli-start-titlebar">
+              <div>
+                <div className="heli-start-title">🚁 Helikoptervlucht</div>
+                <div className="heli-start-subtitle">Vlieg boven Europa</div>
+              </div>
+              {fullscreenSupported && (
+                <button className="heli-fullscreen" onClick={toggleFullscreen}>
+                  {isFullscreen ? "⛶ Verkleinen" : "⛶ Full screen"}
+                </button>
+              )}
+            </div>
             <div className="heli-start-content">
               <h2>Klaar voor take-off?</h2>
               <p>
