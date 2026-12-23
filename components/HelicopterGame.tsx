@@ -13,6 +13,7 @@ const TARGET_MIN_KM = 30;
 const TARGET_MAX_KM = 400;
 const REACHABLE_FACTOR = 0.85;
 const VISIBLE_FACTOR = 2.5;
+const FADE_START_FACTOR = 1.6;
 const START_SECONDS = 20;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
@@ -230,16 +231,28 @@ export default function HelicopterGame() {
       const dist = distanceKm(pos, target);
       const radiusKm = radiusRef.current;
       const visibleKm = radiusKm * VISIBLE_FACTOR;
+      const fadeStartKm = visibleKm * FADE_START_FACTOR;
 
-      if (dist <= visibleKm && !circleRef.current && mapRef.current) {
-        circleRef.current = L.circle([target.lat, target.lng], {
-          radius: radiusKm * 1000,
-          color: "#e17055",
-          weight: 2,
-          fillColor: "#fdcb6e",
-          fillOpacity: 0.35,
-        }).addTo(mapRef.current);
-      } else if (dist > visibleKm && circleRef.current) {
+      if (dist <= fadeStartKm && mapRef.current) {
+        if (!circleRef.current) {
+          circleRef.current = L.circle([target.lat, target.lng], {
+            radius: radiusKm * 1000,
+            color: "#e17055",
+            weight: 2,
+            opacity: 0,
+            fillColor: "#fdcb6e",
+            fillOpacity: 0,
+          }).addTo(mapRef.current);
+        }
+        const fade = Math.min(
+          1,
+          Math.max(0, (visibleKm - dist) / (visibleKm - radiusKm))
+        );
+        circleRef.current.setStyle({
+          opacity: 0.9 * fade,
+          fillOpacity: 0.35 * fade,
+        });
+      } else if (circleRef.current) {
         circleRef.current.remove();
         circleRef.current = null;
       }
