@@ -67,6 +67,8 @@ type Hud = {
   km: number;
 };
 
+type LocationInfo = { place: string; province: string; country: string };
+
 function loadScores(): Score[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -158,6 +160,7 @@ export default function HelicopterGame() {
   const [playerName, setPlayerName] = useState("");
   const [saved, setSaved] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
+  const [location, setLocation] = useState<LocationInfo | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -214,6 +217,55 @@ export default function HelicopterGame() {
       window.removeEventListener("keyup", up);
     };
   }, []);
+
+  useEffect(() => {
+    if (phase !== "playing") return;
+    let cancelled = false;
+    let lastRequest = 0;
+    let lastPos: LatLng | null = null;
+
+    const update = async () => {
+      const pos = posRef.current;
+      const now = Date.now();
+      if (now - lastRequest < 5000) return;
+      if (lastPos && distanceKm(pos, lastPos) < 10) return;
+      lastRequest = now;
+      lastPos = pos;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.lat}&lon=${pos.lng}&zoom=10&addressdetails=1&accept-language=nl`,
+          { headers: { Accept: "application/json" } }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.error) {
+          setLocation({ place: "Boven zee", province: "", country: "" });
+          return;
+        }
+        const a = data.address ?? {};
+        setLocation({
+          place:
+            a.city ??
+            a.town ??
+            a.village ??
+            a.municipality ??
+            a.county ??
+            data.name ??
+            "",
+          province: a.state ?? a.province ?? a.region ?? "",
+          country: a.country ?? "",
+        });
+      } catch {}
+    };
+
+    update();
+    const id = setInterval(update, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [phase]);
 
   function endGame() {
     cancelAnimationFrame(frameRef.current);
@@ -444,6 +496,7 @@ export default function HelicopterGame() {
     const level = DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
     destroyMap();
     setShowPanel(false);
+    setLocation(null);
     keysRef.current.clear();
 
     const pool = cities.filter(
@@ -563,6 +616,14 @@ export default function HelicopterGame() {
           {hud.visited} steden · ✈️ {Math.round(hud.km)} km · 🕐{" "}
           {Math.floor(hud.elapsed)}s
         </div>
+        {location && (
+          <div className="heli-location">
+            📍{" "}
+            {[location.place, location.province, location.country]
+              .filter(Boolean)
+              .join(" · ")}
+          </div>
+        )}
       </div>
 
       <div className="heli-container">

@@ -299,6 +299,14 @@ body {
   color: #dc3545;
 }
 
+.heli-location {
+  flex-basis: 100%;
+  text-align: center;
+  color: #4f5d75;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
 .heli-container {
   position: relative;
   height: 78vh;

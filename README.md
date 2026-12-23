@@ -34,6 +34,7 @@ Open daarna [http://localhost:3000](http://localhost:3000).
 - Helikopterspel in `components/HelicopterGame.tsx`: Leaflet-kaart met OpenStreetMap-tegels (zoom 11, start boven een willekeurige stad), besturing met pijltjes/WASD, en topscores in `localStorage`
 - Bij game over zoomt de kaart uit naar helikopter + gemiste bestemming; eerst een korte melding, na 4 seconden het scorepaneel
 - Het spel houdt gevlogen kilometers bij (HUD, eindscherm en topscorelijst) en sluit de laatste 10 bestemmingen uit bij het kiezen van een nieuwe
+- De HUD toont via reverse geocoding (Nominatim, max 1 verzoek per 5 s en alleen na 10 km verplaatsing) boven welke plaats, provincie en land je vliegt; boven zee staat er "Boven zee"
 
 ## Meer spellen toevoegen
 
