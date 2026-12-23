@@ -12,6 +12,7 @@ const SPEED_M_PER_S = 10000;
 const TARGET_MIN_KM = 30;
 const TARGET_MAX_KM = 400;
 const REACHABLE_FACTOR = 0.85;
+const TIME_MARGIN = 1.25;
 const VISIBLE_FACTOR = 2.5;
 const FADE_START_FACTOR = 1.6;
 const START_SECONDS = 20;
@@ -95,17 +96,23 @@ function pickTarget(
   const reachableKm = (SPEED_M_PER_S / 1000) * timeLeft * REACHABLE_FACTOR;
   const maxKm = Math.min(TARGET_MAX_KM, Math.max(reachableKm, TARGET_MIN_KM));
 
-  let candidates = pool.filter((c) => {
-    const d = distanceKm(from, c);
-    return d >= TARGET_MIN_KM && d <= maxKm;
-  });
+  const withDistance = pool.map((city) => ({
+    city,
+    d: distanceKm(from, city),
+  }));
+
+  let candidates = withDistance.filter(
+    (x) => x.d >= TARGET_MIN_KM && x.d <= maxKm
+  );
   if (candidates.length === 0) {
-    candidates = pool.filter((c) => distanceKm(from, c) <= maxKm);
+    candidates = withDistance.filter((x) => x.d <= maxKm);
   }
   if (candidates.length === 0) {
-    candidates = pool;
+    candidates = [...withDistance]
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 5);
   }
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  return candidates[Math.floor(Math.random() * candidates.length)].city;
 }
 
 function TopScores({ scores }: { scores: Score[] }) {
@@ -293,6 +300,11 @@ export default function HelicopterGame() {
           minPopulationRef.current,
           timeLeftRef.current
         );
+        const nextDist = distanceKm(pos, targetRef.current);
+        timeLeftRef.current = Math.max(
+          timeLeftRef.current,
+          (nextDist / (SPEED_M_PER_S / 1000)) * TIME_MARGIN
+        );
       }
     }
 
@@ -416,7 +428,23 @@ export default function HelicopterGame() {
     const pool = cities.filter(
       (c) => c.population >= level.minPopulation && c.lng <= MAX_LNG
     );
-    const startCity = pool[Math.floor(Math.random() * pool.length)];
+    const reachableKm =
+      (SPEED_M_PER_S / 1000) * START_SECONDS * REACHABLE_FACTOR;
+    const maxStartKm = Math.min(
+      TARGET_MAX_KM,
+      Math.max(reachableKm, TARGET_MIN_KM)
+    );
+    let startCity = pool[Math.floor(Math.random() * pool.length)];
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const candidate = pool[Math.floor(Math.random() * pool.length)];
+      startCity = candidate;
+      const hasReachableTarget = pool.some((c) => {
+        if (c.name === candidate.name) return false;
+        const d = distanceKm(candidate, c);
+        return d >= TARGET_MIN_KM && d <= maxStartKm;
+      });
+      if (hasReachableTarget) break;
+    }
     posRef.current = { lat: startCity.lat, lng: startCity.lng };
 
     minPopulationRef.current = level.minPopulation;
@@ -431,11 +459,16 @@ export default function HelicopterGame() {
       START_SECONDS
     );
     const target = targetRef.current;
+    const startDist = distanceKm(posRef.current, target);
+    timeLeftRef.current = Math.max(
+      timeLeftRef.current,
+      (startDist / (SPEED_M_PER_S / 1000)) * TIME_MARGIN
+    );
     setSaved(false);
     setPlayerName("");
     setFinalStats({ seconds: 0, visited: 0 });
     setHud({
-      timeLeft: START_SECONDS,
+      timeLeft: timeLeftRef.current,
       target,
       visited: 0,
       elapsed: 0,
