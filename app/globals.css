@@ -372,3 +372,91 @@ body {
   font-size: 1.15rem;
   pointer-events: none;
 }
+
+.heli-hint-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  color: #4f5d75;
+  margin: 0 0 16px;
+  cursor: pointer;
+}
+
+.heli-hint-toggle input {
+  margin-top: 4px;
+  accent-color: #a29bfe;
+  width: 18px;
+  height: 18px;
+}
+
+.heli-hint-arrow {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  z-index: 1500;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: heli-hint-fade 2.5s ease-out forwards;
+}
+
+.heli-hint-0 {
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heli-hint-1 {
+  top: 5%;
+  right: 5%;
+}
+
+.heli-hint-2 {
+  top: 50%;
+  right: 5%;
+  transform: translateY(-50%);
+}
+
+.heli-hint-3 {
+  bottom: 5%;
+  right: 5%;
+}
+
+.heli-hint-4 {
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heli-hint-5 {
+  bottom: 5%;
+  left: 5%;
+}
+
+.heli-hint-6 {
+  top: 50%;
+  left: 5%;
+  transform: translateY(-50%);
+}
+
+.heli-hint-7 {
+  top: 5%;
+  left: 5%;
+}
+
+@keyframes heli-hint-fade {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}

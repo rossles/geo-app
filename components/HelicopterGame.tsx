@@ -19,6 +19,7 @@ const START_SECONDS = 30;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
 const HISTORY_SIZE = 10;
+const HINT_INTERVAL_MS = 5000;
 const STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
@@ -84,6 +85,17 @@ function loadScores(): Score[] {
   } catch {
     return [];
   }
+}
+
+function bearingDeg(from: LatLng, to: LatLng): number {
+  const phi1 = (from.lat * Math.PI) / 180;
+  const phi2 = (to.lat * Math.PI) / 180;
+  const deltaLng = ((to.lng - from.lng) * Math.PI) / 180;
+  const y = Math.sin(deltaLng) * Math.cos(phi2);
+  const x =
+    Math.cos(phi1) * Math.sin(phi2) -
+    Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLng);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
 function pickTarget(
@@ -161,6 +173,8 @@ export default function HelicopterGame() {
   const [saved, setSaved] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
   const [location, setLocation] = useState<LocationInfo | null>(null);
+  const [hintsEnabled, setHintsEnabled] = useState(true);
+  const [hint, setHint] = useState<{ id: number; bearing: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const pageRef = useRef<HTMLElement | null>(null);
@@ -178,6 +192,8 @@ export default function HelicopterGame() {
   const visitedRef = useRef(0);
   const distanceFlownRef = useRef(0);
   const historyRef = useRef<string[]>([]);
+  const hintsEnabledRef = useRef(true);
+  const lastHintRef = useRef(0);
   const keysRef = useRef<Set<string>>(new Set());
   const frameRef = useRef(0);
   const lastTsRef = useRef(0);
@@ -269,6 +285,10 @@ export default function HelicopterGame() {
       clearInterval(id);
     };
   }, [phase]);
+
+  useEffect(() => {
+    hintsEnabledRef.current = hintsEnabled;
+  }, [hintsEnabled]);
 
   useEffect(() => {
     setFullscreenSupported(Boolean(document.documentElement.requestFullscreen));
@@ -400,6 +420,16 @@ export default function HelicopterGame() {
       }
     }
 
+    const hintTarget = targetRef.current;
+    if (
+      hintsEnabledRef.current &&
+      hintTarget &&
+      ts - lastHintRef.current >= HINT_INTERVAL_MS
+    ) {
+      lastHintRef.current = ts;
+      setHint({ id: ts, bearing: bearingDeg(pos, hintTarget) });
+    }
+
     if (ts - hudLastRef.current > 100) {
       hudLastRef.current = ts;
       const current = targetRef.current;
@@ -466,6 +496,7 @@ export default function HelicopterGame() {
     }).addTo(map);
 
     lastTsRef.current = performance.now();
+    lastHintRef.current = performance.now();
     hudLastRef.current = 0;
     frameRef.current = requestAnimationFrame(loop);
   }, [phase]);
@@ -517,6 +548,7 @@ export default function HelicopterGame() {
     destroyMap();
     setShowPanel(false);
     setLocation(null);
+    setHint(null);
     keysRef.current.clear();
 
     const pool = cities.filter(
@@ -656,6 +688,27 @@ export default function HelicopterGame() {
           <div ref={mapContainerRef} className="heli-map" />
         )}
 
+        {phase === "playing" && hint && (
+          <div
+            key={hint.id}
+            className={`heli-hint-arrow heli-hint-${Math.round(hint.bearing / 45) % 8}`}
+          >
+            <svg
+              viewBox="0 0 64 64"
+              width="80"
+              height="80"
+              style={{ transform: `rotate(${hint.bearing}deg)` }}
+            >
+              <path
+                d="M32 6 L52 40 L40 40 L40 58 L24 58 L24 40 L12 40 Z"
+                fill="rgba(225, 112, 85, 0.85)"
+                stroke="rgba(255, 255, 255, 0.9)"
+                strokeWidth="2"
+              />
+            </svg>
+          </div>
+        )}
+
         {phase === "start" && (
           <div className="heli-overlay">
             <div className="card heli-panel">
@@ -710,6 +763,18 @@ export default function HelicopterGame() {
               <p className="heli-hint">
                 Kleinere straal = nauwkeuriger landen.
               </p>
+
+              <label className="heli-hint-toggle">
+                <input
+                  type="checkbox"
+                  checked={hintsEnabled}
+                  onChange={(e) => setHintsEnabled(e.target.checked)}
+                />
+                <span>
+                  💡 Hintpijlen aan: elke 5 seconden verschijnt een grote pijl
+                  in de richting van de bestemming.
+                </span>
+              </label>
 
               <button className="btn primary" onClick={startGame}>
                 Start vlucht
