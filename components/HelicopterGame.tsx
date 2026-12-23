@@ -613,7 +613,7 @@ export default function HelicopterGame() {
         </div>
         <div className="heli-stats">
           {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km · ✅{" "}
-          {hud.visited} steden · ✈️ {Math.round(hud.km)} km · 🕐{" "}
+          {hud.visited} steden · 🚁 {Math.round(hud.km)} km · 🕐{" "}
           {Math.floor(hud.elapsed)}s
         </div>
         {location && (
@@ -708,7 +708,7 @@ export default function HelicopterGame() {
               <p className="result-text">
                 {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km ·{" "}
                 {finalStats.visited}{" "}
-                {finalStats.visited === 1 ? "stad" : "steden"} bereikt · ✈️{" "}
+                {finalStats.visited === 1 ? "stad" : "steden"} bereikt · 🚁{" "}
                 {finalStats.km} km gevlogen
               </p>
 
