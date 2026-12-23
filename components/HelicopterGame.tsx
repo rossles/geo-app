@@ -18,6 +18,7 @@ const FADE_START_FACTOR = 1.6;
 const START_SECONDS = 30;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
+const HISTORY_SIZE = 10;
 const STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
@@ -56,13 +57,14 @@ type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
 
 type Phase = "start" | "playing" | "gameover";
 
-type Score = { name: string; seconds: number; visited: number };
+type Score = { name: string; seconds: number; visited: number; km: number };
 
 type Hud = {
   timeLeft: number;
   target: City | null;
   visited: number;
   elapsed: number;
+  km: number;
 };
 
 function loadScores(): Score[] {
@@ -75,6 +77,7 @@ function loadScores(): Score[] {
       name: String(s.name ?? "Anoniem"),
       seconds: Number(s.seconds) || 0,
       visited: Number(s.visited) || 0,
+      km: Number(s.km) || 0,
     }));
   } catch {
     return [];
@@ -85,14 +88,21 @@ function pickTarget(
   from: LatLng,
   current: City | null,
   minPopulation: number,
-  timeLeft: number
+  timeLeft: number,
+  recent: string[]
 ): City {
-  const pool = cities.filter(
+  let pool = cities.filter(
     (c) =>
       c.population >= minPopulation &&
       c.lng <= MAX_LNG &&
+      !recent.includes(c.name) &&
       (!current || c.name !== current.name)
   );
+  if (pool.length === 0) {
+    pool = cities.filter(
+      (c) => c.population >= minPopulation && c.lng <= MAX_LNG
+    );
+  }
   const reachableKm = (SPEED_M_PER_S / 1000) * timeLeft * REACHABLE_FACTOR;
   const maxKm = Math.min(TARGET_MAX_KM, Math.max(reachableKm, TARGET_MIN_KM));
 
@@ -124,7 +134,7 @@ function TopScores({ scores }: { scores: Score[] }) {
         {scores.map((s, i) => (
           <li key={`${s.name}-${i}`}>
             <strong>{s.name}</strong> — {s.seconds} seconden · {s.visited}{" "}
-            {s.visited === 1 ? "stad" : "steden"}
+            {s.visited === 1 ? "stad" : "steden"} · {s.km} km
           </li>
         ))}
       </ol>
@@ -141,9 +151,10 @@ export default function HelicopterGame() {
     target: null,
     visited: 0,
     elapsed: 0,
+    km: 0,
   });
   const [scores, setScores] = useState<Score[]>([]);
-  const [finalStats, setFinalStats] = useState({ seconds: 0, visited: 0 });
+  const [finalStats, setFinalStats] = useState({ seconds: 0, visited: 0, km: 0 });
   const [playerName, setPlayerName] = useState("");
   const [saved, setSaved] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
@@ -159,6 +170,8 @@ export default function HelicopterGame() {
   const timeLeftRef = useRef(START_SECONDS);
   const elapsedRef = useRef(0);
   const visitedRef = useRef(0);
+  const distanceFlownRef = useRef(0);
+  const historyRef = useRef<string[]>([]);
   const keysRef = useRef<Set<string>>(new Set());
   const frameRef = useRef(0);
   const lastTsRef = useRef(0);
@@ -207,6 +220,7 @@ export default function HelicopterGame() {
     setFinalStats({
       seconds: Math.floor(elapsedRef.current),
       visited: visitedRef.current,
+      km: Math.round(distanceFlownRef.current),
     });
     setScores(loadScores());
     setHud((h) => ({ ...h, timeLeft: 0 }));
@@ -240,6 +254,7 @@ export default function HelicopterGame() {
       dx /= length;
       dy /= length;
       const meters = SPEED_M_PER_S * dt;
+      distanceFlownRef.current += meters / 1000;
       const pos = posRef.current;
       posRef.current = {
         lat: pos.lat + (dy * meters) / 111320,
@@ -298,8 +313,13 @@ export default function HelicopterGame() {
           pos,
           target,
           minPopulationRef.current,
-          timeLeftRef.current
+          timeLeftRef.current,
+          historyRef.current
         );
+        historyRef.current = [
+          ...historyRef.current,
+          targetRef.current.name,
+        ].slice(-HISTORY_SIZE);
         const nextDist = distanceKm(pos, targetRef.current);
         timeLeftRef.current = Math.max(
           timeLeftRef.current,
@@ -316,6 +336,7 @@ export default function HelicopterGame() {
         target: current,
         visited: visitedRef.current,
         elapsed: elapsedRef.current,
+        km: distanceFlownRef.current,
       });
     }
 
@@ -452,12 +473,16 @@ export default function HelicopterGame() {
     timeLeftRef.current = START_SECONDS;
     elapsedRef.current = 0;
     visitedRef.current = 0;
+    distanceFlownRef.current = 0;
+    historyRef.current = [];
     targetRef.current = pickTarget(
       posRef.current,
       startCity,
       level.minPopulation,
-      START_SECONDS
+      START_SECONDS,
+      historyRef.current
     );
+    historyRef.current = [targetRef.current.name];
     const target = targetRef.current;
     const startDist = distanceKm(posRef.current, target);
     timeLeftRef.current = Math.max(
@@ -466,12 +491,13 @@ export default function HelicopterGame() {
     );
     setSaved(false);
     setPlayerName("");
-    setFinalStats({ seconds: 0, visited: 0 });
+    setFinalStats({ seconds: 0, visited: 0, km: 0 });
     setHud({
       timeLeft: timeLeftRef.current,
       target,
       visited: 0,
       elapsed: 0,
+      km: 0,
     });
     setPhase("playing");
   }
@@ -496,7 +522,12 @@ export default function HelicopterGame() {
     const name = playerName.trim() || "Anoniem";
     const next = [
       ...scores,
-      { name, seconds: finalStats.seconds, visited: finalStats.visited },
+      {
+        name,
+        seconds: finalStats.seconds,
+        visited: finalStats.visited,
+        km: finalStats.km,
+      },
     ]
       .sort((a, b) => b.seconds - a.seconds)
       .slice(0, MAX_SCORES);
@@ -529,7 +560,8 @@ export default function HelicopterGame() {
         </div>
         <div className="heli-stats">
           {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km · ✅{" "}
-          {hud.visited} steden · 🕐 {Math.floor(hud.elapsed)}s
+          {hud.visited} steden · ✈️ {Math.round(hud.km)} km · 🕐{" "}
+          {Math.floor(hud.elapsed)}s
         </div>
       </div>
 
@@ -615,7 +647,8 @@ export default function HelicopterGame() {
               <p className="result-text">
                 {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km ·{" "}
                 {finalStats.visited}{" "}
-                {finalStats.visited === 1 ? "stad" : "steden"} bereikt
+                {finalStats.visited === 1 ? "stad" : "steden"} bereikt · ✈️{" "}
+                {finalStats.km} km gevlogen
               </p>
 
               {qualifies && !saved && (
