@@ -1,18 +1,20 @@
-# 🌍 GeoApp
+# 🚁 Helikoptervlucht
 
-Een verzameling geografische spelletjes, gebouwd met Next.js. De interface is Nederlands en kleurrijk.
+Een geografisch spel gebouwd met Next.js: bestuur een helikopter boven Europa en vlieg zo lang mogelijk van stad naar stad. De interface is Nederlands en kleurrijk.
 
-## Spellen
+## Het spel
 
-- **🚩 Raad de vlag** — je krijgt een vlag te zien en kiest het juiste land uit vier antwoorden.
-- **🏛️ Raad de hoofdstad** — je krijgt een land en kiest de bijbehorende hoofdstad uit vier antwoorden.
-- **🚁 Helikoptervlucht** — bestuur een helikopter (van bovenaf gezien, met draaiende rotor) boven Europa (pijltjes of WASD) en vlieg binnen 30 seconden naar de eerste bestemming. Je start boven een willekeurige stad en ziet alleen de stad en het land, geen afstand; zodra je dichtbij bent verschijnt de landingscirkel. Elke arrivée levert 20 seconden extra op en je overgebleven tijd bepaalt mee hoe ver je volgende bestemming mag liggen. Kies twee moeilijkheidsfactoren: stadsgrootte (🌱 makkelijk: alleen grote steden 500.000+, goed herkenbaar / 🌿 250.000+ / 🔥 moeilijk: ook kleinere steden 100.000+, lastiger te vinden) en landingsstraal (15, 10 of 5 km). Bestemmingen en startplaatsen liggen tot uiterlijk 40° oosterlengte (ongeveer Moskou). De overlevingstijd wordt vastgelegd in een lokale topscorelijst (top 10, met naam). Kies vooraf een niveau op basis van stadsformaat: 🌱 makkelijk (100.000+ inwoners), 🌿 gemiddeld (250.000+) of 🔥 moeilijk (500.000+).
-
-Voor elk spel kies je een ronde van **10 of 20 vragen**. Je krijgt direct feedback, aan het eind zie je je score en de antwoorden die je mistte.
-
-## Landen
-
-De spellen gebruiken **129 landen** uit alle werelddelen (`data/countries.ts`). Elke ronde wordt opnieuw geschud, dus twee rondes zijn nooit hetzelfde. Vlaggen worden geladen via flagcdn.com; de vlag-emoji's worden uit de ISO-code gegenereerd met `flagEmoji()`.
+- Je start boven een **willekeurige stad** in Europa en krijgt een bestemming te zien. Je ziet alleen stad en land, geen afstand.
+- **Besturing:** pijltjestoetsen of WASD. De helikopter (zelfgemaakte SVG van bovenaf, met draaiende rotor) draait mee met je vliegrichting.
+- **Tijd:** je start met 30 seconden; elke arrivée binnen de landingscirkel levert 20 seconden extra. Je overgebleven tijd telt mee voor de afstand van je volgende bestemming. Elke vlucht krijgt minimaal de benodigde tijd + 25% marge, zodat een bestemming altijd haalbaar is.
+- **Moeilijkheid kies je zelf**, op twee assen:
+  - Stadsgrootte: 🌱 makkelijk (alleen grote steden 500.000+, goed herkenbaar) · 🌿 gemiddeld (250.000+) · 🔥 moeilijk (ook kleinere steden 100.000+, lastiger te vinden).
+  - Landingsstraal: 15, 10 of 5 km. De landingscirkel fadet geleidelijk in zodra je dichtbij komt.
+- Bestemmingen en startplaatsen liggen tot uiterlijk 40° oosterlengte (ongeveer Moskou). De laatste 10 bestemmingen worden uitgesloten bij de volgende keuze.
+- De **HUD** toont resttijd, bestemming, niveau, straal, bereikte steden, gevlogen kilometers, overlevingstijd en via reverse geocoding (Nominatim) boven welke plaats, provincie en land je vliegt.
+- **Full screen:** met de knop ⛶ Full screen in de HUD speelt het spel schermvullend (Esc of de knop verlaat weer). Op browsers zonder Fullscreen API (bijv. iPhone Safari) is de knop verborgen.
+- Bij **game over** zoomt de kaart uit naar helikopter + gemiste bestemming, met stippellijn en gecentreerd naambordje. Eerst verschijnt een korte melding, na 4 seconden het scorepaneel.
+- **Topscores:** overlevingstijd, aantal steden en gevlogen km, bewaard in `localStorage` (top 10, met naam-invoer). Alleen vluchten met minstens één bereikte stad tellen mee.
 
 ## Lokaal draaien
 
@@ -21,22 +23,17 @@ npm install
 npm run dev
 ```
 
-Open daarna [http://localhost:3000](http://localhost:3000).
+Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst door naar `/helikopter`).
 
 ## Techniek
 
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
-- Landen-data in `data/countries.ts`
-- Steden-data (Europa, met inwonertal) in `data/cities.ts` — 220 steden; het helikopterspel kiest doelen van 30–400 km, nooit verder dan in de resterende tijd vloogbaar is
-- Spel-logica (ronde samenstellen, antwoorden shuffle, ronde-grootte) in `lib/game.ts`
-- Afstandsberekening (haversine) in `lib/geo.ts`
-- Gedeelde quiz-component in `components/Quiz.tsx`
-- Helikopterspel in `components/HelicopterGame.tsx`: Leaflet-kaart met OpenStreetMap-tegels (zoom 11, start boven een willekeurige stad), besturing met pijltjes/WASD, en topscores in `localStorage`
-- Bij game over zoomt de kaart uit naar helikopter + gemiste bestemming; eerst een korte melding, na 4 seconden het scorepaneel
-- Het spel houdt gevlogen kilometers bij (HUD, eindscherm en topscorelijst) en sluit de laatste 10 bestemmingen uit bij het kiezen van een nieuwe
-- De HUD toont via reverse geocoding (Nominatim, max 1 verzoek per 5 s en alleen na 10 km verplaatsing) boven welke plaats, provincie en land je vliegt; boven zee staat er "Boven zee"
+- `components/HelicopterGame.tsx`: het complete spel (Leaflet-kaart met OpenStreetMap-tegels, zoom 11, spel-loop, HUD, fullscreen)
+- `data/cities.ts`: 220 Europese steden met coördinaten en inwonertal
+- `lib/geo.ts`: haversine-afstandsberekening
+- Kaarttegels en reverse geocoding via OpenStreetMap/Nominatim (met throttling: max 1 verzoek per 5 s en alleen na 10 km verplaatsing)
+- Topscores in `localStorage` onder de sleutel `geo-app-helikopter-topscores`
 
-## Meer spellen toevoegen
+## Instelbare constanten
 
-1. Voeg een nieuwe route toe onder `app/`.
-2. Hergebruik `components/Quiz.tsx` met een eigen `getValue`-functie, `renderPrompt` en `renderReviewItem`.
+Bovenaan `components/HelicopterGame.tsx`: `ZOOM`, `SPEED_M_PER_S`, `START_SECONDS`, `BONUS_SECONDS`, `TARGET_MIN_KM`, `TARGET_MAX_KM`, `REACHABLE_FACTOR`, `TIME_MARGIN`, `VISIBLE_FACTOR`, `FADE_START_FACTOR`, `HISTORY_SIZE`, `MAX_LNG` en `RADIUS_OPTIONS`.

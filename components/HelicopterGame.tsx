@@ -161,6 +161,9 @@ export default function HelicopterGame() {
   const [saved, setSaved] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
   const [location, setLocation] = useState<LocationInfo | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenSupported, setFullscreenSupported] = useState(false);
+  const pageRef = useRef<HTMLElement | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -266,6 +269,23 @@ export default function HelicopterGame() {
       clearInterval(id);
     };
   }, [phase]);
+
+  useEffect(() => {
+    setFullscreenSupported(Boolean(document.documentElement.requestFullscreen));
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await pageRef.current?.requestFullscreen();
+      }
+    } catch {}
+  }
 
   function endGame() {
     cancelAnimationFrame(frameRef.current);
@@ -590,7 +610,7 @@ export default function HelicopterGame() {
   }
 
   return (
-    <main className="quiz heli-page">
+    <main ref={pageRef} className="quiz heli-page">
       <Link href="/" className="back-link">
         ← Alle spellen
       </Link>
@@ -616,6 +636,11 @@ export default function HelicopterGame() {
           {hud.visited} steden · 🚁 {Math.round(hud.km)} km · 🕐{" "}
           {Math.floor(hud.elapsed)}s
         </div>
+        {fullscreenSupported && (
+          <button className="heli-fullscreen" onClick={toggleFullscreen}>
+            {isFullscreen ? "⛶ Verkleinen" : "⛶ Full screen"}
+          </button>
+        )}
         {location && (
           <div className="heli-location">
             📍{" "}
