@@ -6,6 +6,7 @@ Een verzameling geografische spelletjes, gebouwd met Next.js. De interface is Ne
 
 - **🚩 Raad de vlag** — je krijgt een vlag te zien en kiest het juiste land uit vier antwoorden.
 - **🏛️ Raad de hoofdstad** — je krijgt een land en kiest de bijbehorende hoofdstad uit vier antwoorden.
+- **🚁 Helikoptervlucht** — bestuur een helikopter boven Europa (pijltjes of WASD) en vlieg binnen 30 seconden naar de gevraagde stad (500.000+ inwoners). Elke arrivée levert 30 seconden extra op; het doel is zo lang mogelijk overleven. De overlevingstijd wordt vastgelegd in een lokale topscorelijst (top 10, met naam).
 
 Voor elk spel kies je een ronde van **10 of 20 vragen**. Je krijgt direct feedback, aan het eind zie je je score en de antwoorden die je mistte.
 
@@ -26,8 +27,11 @@ Open daarna [http://localhost:3000](http://localhost:3000).
 
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - Landen-data in `data/countries.ts`
+- Steden-data (Europa, 500.000+ inwoners) in `data/cities.ts`
 - Spel-logica (ronde samenstellen, antwoorden shuffle, ronde-grootte) in `lib/game.ts`
+- Afstandsberekening (haversine) in `lib/geo.ts`
 - Gedeelde quiz-component in `components/Quiz.tsx`
+- Helikopterspel in `components/HelicopterGame.tsx`: Leaflet-kaart met OpenStreetMap-tegels (zoom 12, start boven Utrecht), besturing met pijltjes/WASD, en topscores in `localStorage`
 
 ## Meer spellen toevoegen
 

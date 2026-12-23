@@ -62,6 +62,10 @@ body {
   border-color: #4ecdc4;
 }
 
+.game-card.heli {
+  border-color: #a29bfe;
+}
+
 .game-card .emoji {
   font-size: 3.5rem;
   display: block;
@@ -266,4 +270,92 @@ body {
   .options {
     grid-template-columns: 1fr;
   }
+}
+
+.heli-page {
+  max-width: 900px;
+}
+
+.heli-hud {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 10px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(45, 49, 66, 0.1);
+  font-weight: 600;
+}
+
+.heli-time {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.heli-time.low {
+  color: #dc3545;
+}
+
+.heli-container {
+  position: relative;
+  height: 65vh;
+  min-height: 420px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(45, 49, 66, 0.12);
+  background: #a8edea;
+}
+
+.heli-map {
+  position: absolute;
+  inset: 0;
+}
+
+.heli-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(45, 49, 66, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.heli-panel {
+  max-width: 520px;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.heli-icon span {
+  display: inline-block;
+  font-size: 34px;
+  line-height: 40px;
+  width: 40px;
+  text-align: center;
+}
+
+.heli-save {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.heli-save input {
+  font-family: inherit;
+  font-size: 1.1rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid #dfe4ea;
+}
+
+.heli-scores ol {
+  margin: 8px 0 0;
+  padding-left: 22px;
 }

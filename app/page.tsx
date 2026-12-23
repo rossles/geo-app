@@ -18,6 +18,12 @@ export default function Home() {
           <h2>Raad de hoofdstad</h2>
           <p>Je krijgt een land en kiest de bijbehorende hoofdstad.</p>
         </Link>
+
+        <Link href="/helikopter" className="game-card heli">
+          <span className="emoji">🚁</span>
+          <h2>Helikoptervlucht</h2>
+          <p>Vlieg boven Europa naar de gevraagde stad. Hoe lang houd je het vol?</p>
+        </Link>
       </div>
     </main>
   );
