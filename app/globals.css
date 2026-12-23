@@ -24,21 +24,6 @@ body {
   padding: 32px 20px 48px;
 }
 
-.back-link {
-  color: #4f5d75;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.back-link:hover {
-  text-decoration: underline;
-}
-
-.quiz h1 {
-  font-size: 2.2rem;
-  margin: 12px 0 24px;
-}
-
 .card {
   background: #ffffff;
   border-radius: 20px;
@@ -200,6 +185,23 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
+}
+
+.heli-overlay.start {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  overflow-y: auto;
+}
+
+.heli-start-content {
+  max-width: 560px;
+  width: 100%;
+  margin: auto;
+  padding: 8px 0;
+}
+
+.heli-start-content h2 {
+  font-size: 2rem;
+  margin: 0 0 12px;
 }
 
 .heli-panel {
@@ -409,41 +411,21 @@ body {
 }
 
 .heli-hint-1 {
-  top: 5%;
-  right: 5%;
-}
-
-.heli-hint-2 {
   top: 50%;
   right: 5%;
   transform: translateY(-50%);
 }
 
-.heli-hint-3 {
-  bottom: 5%;
-  right: 5%;
-}
-
-.heli-hint-4 {
+.heli-hint-2 {
   bottom: 5%;
   left: 50%;
   transform: translateX(-50%);
 }
 
-.heli-hint-5 {
-  bottom: 5%;
-  left: 5%;
-}
-
-.heli-hint-6 {
+.heli-hint-3 {
   top: 50%;
   left: 5%;
   transform: translateY(-50%);
-}
-
-.heli-hint-7 {
-  top: 5%;
-  left: 5%;
 }
 
 @keyframes heli-hint-fade {

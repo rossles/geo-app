@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { cities, City } from "@/data/cities";
@@ -19,7 +18,7 @@ const START_SECONDS = 30;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
 const HISTORY_SIZE = 10;
-const HINT_INTERVAL_MS = 5000;
+const HINT_INTERVAL_MS = 10000;
 const STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
@@ -427,7 +426,9 @@ export default function HelicopterGame() {
       ts - lastHintRef.current >= HINT_INTERVAL_MS
     ) {
       lastHintRef.current = ts;
-      setHint({ id: ts, bearing: bearingDeg(pos, hintTarget) });
+      const bearing = bearingDeg(pos, hintTarget);
+      const snapped = (Math.round(bearing / 90) * 90) % 360;
+      setHint({ id: ts, bearing: snapped });
     }
 
     if (ts - hudLastRef.current > 100) {
@@ -643,11 +644,6 @@ export default function HelicopterGame() {
 
   return (
     <main ref={pageRef} className="quiz heli-page">
-      <Link href="/" className="back-link">
-        ← Alle spellen
-      </Link>
-      <h1>🚁 Helikoptervlucht</h1>
-
       <div className="heli-hud">
         <div
           className={
@@ -691,7 +687,7 @@ export default function HelicopterGame() {
         {phase === "playing" && hint && (
           <div
             key={hint.id}
-            className={`heli-hint-arrow heli-hint-${Math.round(hint.bearing / 45) % 8}`}
+            className={`heli-hint-arrow heli-hint-${hint.bearing / 90}`}
           >
             <svg
               viewBox="0 0 64 64"
@@ -710,8 +706,8 @@ export default function HelicopterGame() {
         )}
 
         {phase === "start" && (
-          <div className="heli-overlay">
-            <div className="card heli-panel">
+          <div className="heli-overlay start">
+            <div className="heli-start-content">
               <h2>Klaar voor take-off?</h2>
               <p>
                 Je start boven een willekeurige stad in Europa. Je krijgt een
