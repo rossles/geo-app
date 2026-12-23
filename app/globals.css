@@ -467,7 +467,16 @@ body {
   max-height: 78%;
 }
 
+.heli-target-label {
+  background: transparent;
+  border: none;
+}
+
 .heli-target-label span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
   display: inline-block;
   background: #ffffff;
   color: #2d3142;

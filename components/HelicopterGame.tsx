@@ -475,8 +475,8 @@ export default function HelicopterGame() {
       icon: L.divIcon({
         className: "heli-target-label",
         html: `<span>🎯 ${target.name}</span>`,
-        iconSize: [140, 24],
-        iconAnchor: [70, 12],
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
       }),
       interactive: false,
     }).addTo(map);
