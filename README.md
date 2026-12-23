@@ -32,7 +32,6 @@ Open daarna [http://localhost:3000](http://localhost:3000).
 - Afstandsberekening (haversine) in `lib/geo.ts`
 - Gedeelde quiz-component in `components/Quiz.tsx`
 - Helikopterspel in `components/HelicopterGame.tsx`: Leaflet-kaart met OpenStreetMap-tegels (zoom 11, start boven een willekeurige stad), besturing met pijltjes/WASD, en topscores in `localStorage`
-- Landgrenzen als extra GeoJSON-laag (world-atlas 50m via jsDelivr, omgezet met topojson-client); overzichtskaartje gebruikt OSM-tegels met grijsfilter
 - Bij game over zoomt de kaart uit naar helikopter + gemiste bestemming; eerst een korte melding, na 4 seconden het scorepaneel
 
 ## Meer spellen toevoegen

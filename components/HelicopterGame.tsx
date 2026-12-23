@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { feature } from "topojson-client";
 import { cities, City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
 
@@ -19,8 +18,6 @@ const START_SECONDS = 20;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
 const STORAGE_KEY = "geo-app-helikopter-topscores";
-const BORDERS_URL =
-  "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
   [72, 40],
@@ -145,10 +142,7 @@ export default function HelicopterGame() {
   const [showPanel, setShowPanel] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const miniMapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const miniMapRef = useRef<L.Map | null>(null);
-  const miniRectRef = useRef<L.Rectangle | null>(null);
   const heliRef = useRef<L.Marker | null>(null);
   const circleRef = useRef<L.Circle | null>(null);
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
@@ -174,9 +168,6 @@ export default function HelicopterGame() {
     mapRef.current = null;
     heliRef.current = null;
     circleRef.current = null;
-    miniMapRef.current?.remove();
-    miniMapRef.current = null;
-    miniRectRef.current = null;
   }
 
   useEffect(() => {
@@ -211,6 +202,7 @@ export default function HelicopterGame() {
       visited: visitedRef.current,
     });
     setScores(loadScores());
+    setHud((h) => ({ ...h, timeLeft: 0 }));
     setPhase("gameover");
     setShowPanel(false);
     panelTimerRef.current = setTimeout(() => setShowPanel(true), 4000);
@@ -344,81 +336,6 @@ export default function HelicopterGame() {
     }).addTo(map);
     mapRef.current = map;
 
-    if (miniMapContainerRef.current && !miniMapRef.current) {
-      const mini = L.map(miniMapContainerRef.current, {
-        center: [56, 18],
-        zoom: 2,
-        minZoom: 2,
-        maxZoom: 3,
-        zoomControl: false,
-        scrollWheelZoom: false,
-        dragging: false,
-        doubleClickZoom: false,
-        boxZoom: false,
-        keyboard: false,
-        touchZoom: false,
-      });
-      mini.attributionControl.setPrefix(false);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(mini);
-      miniMapRef.current = mini;
-      mini.fitBounds(EUROPE_BOUNDS, { padding: [10, 10] });
-      const updateMiniRect = () => {
-        const main = mapRef.current;
-        const rect = miniRectRef.current;
-        if (!main || !rect) return;
-        const b = main.getBounds();
-        const c = b.getCenter();
-        const latSpan = Math.max(b.getNorth() - b.getSouth(), 8);
-        const lngSpan = Math.max(b.getEast() - b.getWest(), 12);
-        rect.setBounds([
-          [c.lat - latSpan / 2, c.lng - lngSpan / 2],
-          [c.lat + latSpan / 2, c.lng + lngSpan / 2],
-        ]);
-      };
-      miniRectRef.current = L.rectangle([[0, 0], [1, 1]], {
-        color: "#e17055",
-        weight: 2,
-        fillColor: "#e17055",
-        fillOpacity: 0.25,
-      }).addTo(mini);
-      updateMiniRect();
-      map.on("move", updateMiniRect);
-    }
-
-    const mini = miniMapRef.current;
-    void (async () => {
-      try {
-        const res = await fetch(BORDERS_URL);
-        const topo = await res.json();
-        const geo = feature(topo, topo.objects.countries);
-        if (mapRef.current === map) {
-          L.geoJSON(geo, {
-            style: {
-              color: "#4a5568",
-              weight: 1.5,
-              opacity: 0.85,
-              fillOpacity: 0,
-            },
-            interactive: false,
-          }).addTo(map);
-        }
-        if (mini && miniMapRef.current === mini) {
-          L.geoJSON(geo, {
-            style: {
-              color: "#8a94a6",
-              weight: 0.7,
-              opacity: 0.9,
-              fillOpacity: 0,
-            },
-            interactive: false,
-          }).addTo(mini);
-        }
-      } catch {}
-    })();
-
     const icon = L.divIcon({
       className: "heli-icon",
       html: `<span><svg viewBox="0 0 64 64" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
@@ -509,7 +426,7 @@ export default function HelicopterGame() {
     visitedRef.current = 0;
     targetRef.current = pickTarget(
       posRef.current,
-      null,
+      startCity,
       level.minPopulation,
       START_SECONDS
     );
@@ -585,10 +502,7 @@ export default function HelicopterGame() {
 
       <div className="heli-container">
         {phase !== "start" && (
-          <>
-            <div ref={mapContainerRef} className="heli-map" />
-            <div ref={miniMapContainerRef} className="heli-minimap" />
-          </>
+          <div ref={mapContainerRef} className="heli-map" />
         )}
 
         {phase === "start" && (
@@ -605,9 +519,7 @@ export default function HelicopterGame() {
               <p>
                 <strong>Besturing:</strong> pijltjestoetsen of WASD. Je ziet
                 alleen welke stad je moet zoeken; zodra je dichtbij bent
-                verschijnt de landingscirkel op de kaart. Rechtsboven zie je
-                een overzichtskaartje van Europa met een blokje dat jouw
-                kaartbeeld laat zien.
+                verschijnt de landingscirkel op de kaart.
               </p>
 
               <p className="heli-option-label">Stadsgrootte</p>
