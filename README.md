@@ -6,7 +6,7 @@ Een verzameling geografische spelletjes, gebouwd met Next.js. De interface is Ne
 
 - **🚩 Raad de vlag** — je krijgt een vlag te zien en kiest het juiste land uit vier antwoorden.
 - **🏛️ Raad de hoofdstad** — je krijgt een land en kiest de bijbehorende hoofdstad uit vier antwoorden.
-- **🚁 Helikoptervlucht** — bestuur een helikopter (van bovenaf gezien, met draaiende rotor) boven Europa (pijltjes of WASD) en vlieg binnen 20 seconden naar de gevraagde stad. Je ziet alleen de stad en het land, geen afstand; vanaf 25 km verschijnt de landingscirkel. Elke arrivée levert 20 seconden extra op; het doel is zo lang mogelijk overleven. De overlevingstijd wordt vastgelegd in een lokale topscorelijst (top 10, met naam). Kies vooraf een niveau op basis van stadsformaat: 🌱 makkelijk (100.000+ inwoners), 🌿 gemiddeld (250.000+) of 🔥 moeilijk (500.000+).
+- **🚁 Helikoptervlucht** — bestuur een helikopter (van bovenaf gezien, met draaiende rotor) boven Europa (pijltjes of WASD) en vlieg binnen 20 seconden naar de gevraagde stad. Je start boven een willekeurige stad en ziet alleen de stad en het land, geen afstand; zodra je dichtbij bent verschijnt de landingscirkel. Elke arrivée levert 20 seconden extra op en je overgebleven tijd bepaalt mee hoe ver je volgende bestemming mag liggen. Kies twee moeilijkheidsfactoren: stadsgrootte (🌱 100.000+ / 🌿 250.000+ / 🔥 500.000+ inwoners) en landingsstraal (15, 10 of 5 km). De overlevingstijd wordt vastgelegd in een lokale topscorelijst (top 10, met naam). Kies vooraf een niveau op basis van stadsformaat: 🌱 makkelijk (100.000+ inwoners), 🌿 gemiddeld (250.000+) of 🔥 moeilijk (500.000+).
 
 Voor elk spel kies je een ronde van **10 of 20 vragen**. Je krijgt direct feedback, aan het eind zie je je score en de antwoorden die je mistte.
 
@@ -27,11 +27,11 @@ Open daarna [http://localhost:3000](http://localhost:3000).
 
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - Landen-data in `data/countries.ts`
-- Steden-data (Europa, met inwonertal) in `data/cities.ts` — 220 steden; het helikopterspel kiest doelen van 30–200 km, nooit verder dan in de resterende tijd vloogbaar is
+- Steden-data (Europa, met inwonertal) in `data/cities.ts` — 220 steden; het helikopterspel kiest doelen van 30–400 km, nooit verder dan in de resterende tijd vloogbaar is
 - Spel-logica (ronde samenstellen, antwoorden shuffle, ronde-grootte) in `lib/game.ts`
 - Afstandsberekening (haversine) in `lib/geo.ts`
 - Gedeelde quiz-component in `components/Quiz.tsx`
-- Helikopterspel in `components/HelicopterGame.tsx`: Leaflet-kaart met OpenStreetMap-tegels (zoom 11, start boven Utrecht), besturing met pijltjes/WASD, en topscores in `localStorage`
+- Helikopterspel in `components/HelicopterGame.tsx`: Leaflet-kaart met OpenStreetMap-tegels (zoom 11, start boven een willekeurige stad), besturing met pijltjes/WASD, en topscores in `localStorage`
 
 ## Meer spellen toevoegen
 

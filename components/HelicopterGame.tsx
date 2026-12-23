@@ -7,14 +7,12 @@ import "leaflet/dist/leaflet.css";
 import { cities, City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
 
-const START_POSITION: LatLng = { lat: 52.0907, lng: 5.1214 };
 const ZOOM = 11;
 const SPEED_M_PER_S = 10000;
-const ARRIVAL_RADIUS_KM = 10;
 const TARGET_MIN_KM = 30;
-const TARGET_MAX_KM = 200;
+const TARGET_MAX_KM = 400;
 const REACHABLE_FACTOR = 0.85;
-const MARKER_VISIBLE_KM = 25;
+const VISIBLE_FACTOR = 2.5;
 const START_SECONDS = 20;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
@@ -23,6 +21,9 @@ const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
   [72, 45],
 ];
+
+const RADIUS_OPTIONS = [15, 10, 5] as const;
+type RadiusOption = (typeof RADIUS_OPTIONS)[number];
 
 const DIFFICULTIES = [
   {
@@ -122,6 +123,7 @@ function TopScores({ scores }: { scores: Score[] }) {
 export default function HelicopterGame() {
   const [phase, setPhase] = useState<Phase>("start");
   const [difficulty, setDifficulty] = useState<DifficultyId>("medium");
+  const [radius, setRadius] = useState<RadiusOption>(10);
   const [hud, setHud] = useState<Hud>({
     timeLeft: START_SECONDS,
     target: null,
@@ -137,9 +139,10 @@ export default function HelicopterGame() {
   const mapRef = useRef<L.Map | null>(null);
   const heliRef = useRef<L.Marker | null>(null);
   const circleRef = useRef<L.Circle | null>(null);
-  const posRef = useRef<LatLng>({ ...START_POSITION });
+  const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
   const targetRef = useRef<City | null>(null);
   const minPopulationRef = useRef(250_000);
+  const radiusRef = useRef<number>(10);
   const timeLeftRef = useRef(START_SECONDS);
   const elapsedRef = useRef(0);
   const visitedRef = useRef(0);
@@ -225,21 +228,23 @@ export default function HelicopterGame() {
     const target = targetRef.current;
     if (target) {
       const dist = distanceKm(pos, target);
+      const radiusKm = radiusRef.current;
+      const visibleKm = radiusKm * VISIBLE_FACTOR;
 
-      if (dist <= MARKER_VISIBLE_KM && !circleRef.current && mapRef.current) {
+      if (dist <= visibleKm && !circleRef.current && mapRef.current) {
         circleRef.current = L.circle([target.lat, target.lng], {
-          radius: ARRIVAL_RADIUS_KM * 1000,
+          radius: radiusKm * 1000,
           color: "#e17055",
           weight: 2,
           fillColor: "#fdcb6e",
           fillOpacity: 0.35,
         }).addTo(mapRef.current);
-      } else if (dist > MARKER_VISIBLE_KM && circleRef.current) {
+      } else if (dist > visibleKm && circleRef.current) {
         circleRef.current.remove();
         circleRef.current = null;
       }
 
-      if (dist <= ARRIVAL_RADIUS_KM) {
+      if (dist <= radiusKm) {
         timeLeftRef.current += BONUS_SECONDS;
         visitedRef.current += 1;
         circleRef.current?.remove();
@@ -328,15 +333,19 @@ export default function HelicopterGame() {
     };
   }, [phase]);
 
-  function startGame(levelId: DifficultyId) {
-    const level = DIFFICULTIES.find((d) => d.id === levelId) ?? DIFFICULTIES[1];
+  function startGame() {
+    const level = DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
     keysRef.current.clear();
-    posRef.current = { ...START_POSITION };
+
+    const pool = cities.filter((c) => c.population >= level.minPopulation);
+    const startCity = pool[Math.floor(Math.random() * pool.length)];
+    posRef.current = { lat: startCity.lat, lng: startCity.lng };
+
+    minPopulationRef.current = level.minPopulation;
+    radiusRef.current = radius;
     timeLeftRef.current = START_SECONDS;
     elapsedRef.current = 0;
     visitedRef.current = 0;
-    minPopulationRef.current = level.minPopulation;
-    setDifficulty(level.id);
     targetRef.current = pickTarget(
       posRef.current,
       null,
@@ -368,7 +377,10 @@ export default function HelicopterGame() {
 
   function saveScore() {
     const name = playerName.trim() || "Anoniem";
-    const next = [...scores, { name, seconds: finalStats.seconds, visited: finalStats.visited }]
+    const next = [
+      ...scores,
+      { name, seconds: finalStats.seconds, visited: finalStats.visited },
+    ]
       .sort((a, b) => b.seconds - a.seconds)
       .slice(0, MAX_SCORES);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -399,8 +411,8 @@ export default function HelicopterGame() {
             : "🎯 —"}
         </div>
         <div className="heli-stats">
-          {currentLevel.emoji} {currentLevel.label} · ✅ {hud.visited} steden · 🕐{" "}
-          {Math.floor(hud.elapsed)}s
+          {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km · ✅{" "}
+          {hud.visited} steden · 🕐 {Math.floor(hud.elapsed)}s
         </div>
       </div>
 
@@ -414,23 +426,29 @@ export default function HelicopterGame() {
             <div className="card heli-panel">
               <h2>Klaar voor take-off?</h2>
               <p>
-                Je vliegt in een helikopter boven Europa. Je krijgt een stad
-                te zien en moet er binnen {START_SECONDS} seconden zijn. Haal
-                je dat? Dan krijg je er {BONUS_SECONDS} seconden bij. Hoe lang
-                houd jij het vol?
+                Je start boven een willekeurige stad in Europa. Je krijgt een
+                bestemming te zien en moet er binnen {START_SECONDS} seconden
+                zijn. Haal je dat? Dan krijg je er {BONUS_SECONDS} seconden bij
+                — én je overgebleven tijd telt mee voor de afstand van je
+                volgende bestemming. Hoe lang houd jij het vol?
               </p>
               <p>
                 <strong>Besturing:</strong> pijltjestoetsen of WASD. Je ziet
-                alleen welke stad je moet zoeken; vanaf {MARKER_VISIBLE_KM} km
+                alleen welke stad je moet zoeken; zodra je dichtbij bent
                 verschijnt de landingscirkel op de kaart.
               </p>
-              <h3>Kies je niveau</h3>
+
+              <p className="heli-option-label">Stadsgrootte</p>
               <div className="heli-levels">
                 {DIFFICULTIES.map((level) => (
                   <button
                     key={level.id}
-                    className="heli-level"
-                    onClick={() => startGame(level.id)}
+                    className={
+                      difficulty === level.id
+                        ? "heli-level selected"
+                        : "heli-level"
+                    }
+                    onClick={() => setDifficulty(level.id)}
                   >
                     <strong>
                       {level.emoji} {level.label}
@@ -439,6 +457,28 @@ export default function HelicopterGame() {
                   </button>
                 ))}
               </div>
+
+              <p className="heli-option-label">Landingsstraal</p>
+              <div className="heli-radius-options">
+                {RADIUS_OPTIONS.map((r) => (
+                  <button
+                    key={r}
+                    className={
+                      radius === r ? "heli-radius selected" : "heli-radius"
+                    }
+                    onClick={() => setRadius(r)}
+                  >
+                    {r} km
+                  </button>
+                ))}
+              </div>
+              <p className="heli-hint">
+                Kleinere straal = nauwkeuriger landen.
+              </p>
+
+              <button className="btn primary" onClick={startGame}>
+                Start vlucht
+              </button>
               <TopScores scores={scores} />
             </div>
           </div>
@@ -452,7 +492,8 @@ export default function HelicopterGame() {
                 Je hield het {finalStats.seconds} seconden vol
               </p>
               <p className="result-text">
-                {currentLevel.emoji} {currentLevel.label} · {finalStats.visited}{" "}
+                {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km ·{" "}
+                {finalStats.visited}{" "}
                 {finalStats.visited === 1 ? "stad" : "steden"} bereikt
               </p>
 
@@ -481,10 +522,7 @@ export default function HelicopterGame() {
               <TopScores scores={scores} />
 
               <div className="round-options">
-                <button
-                  className="btn primary"
-                  onClick={() => startGame(difficulty)}
-                >
+                <button className="btn primary" onClick={startGame}>
                   Nog een vlucht
                 </button>
                 <button

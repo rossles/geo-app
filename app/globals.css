@@ -405,3 +405,47 @@ body {
   color: #4f5d75;
   font-size: 0.95rem;
 }
+
+.heli-level.selected {
+  border-color: #a29bfe;
+  background: #efedff;
+}
+
+.heli-option-label {
+  font-weight: 700;
+  margin: 16px 0 4px;
+}
+
+.heli-radius-options {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.heli-radius {
+  flex: 1;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px solid #dfe4ea;
+  background: #f8f9fa;
+  cursor: pointer;
+  color: #2d3142;
+}
+
+.heli-radius:hover {
+  background: #e9ecef;
+}
+
+.heli-radius.selected {
+  border-color: #a29bfe;
+  background: #efedff;
+}
+
+.heli-hint {
+  color: #4f5d75;
+  font-size: 0.95rem;
+  margin: 4px 0 16px;
+}
