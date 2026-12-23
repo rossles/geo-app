@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Quiz from "@/components/Quiz";
-import { Country } from "@/data/countries";
+import { Country, flagEmoji } from "@/data/countries";
+import { Question } from "@/lib/game";
 
 const getName = (c: Country) => c.name;
 
@@ -12,7 +13,6 @@ export default function VlaggenPage() {
       title="Raad de vlag"
       emoji="🚩"
       getValue={getName}
-      promptLabel="vlag van"
       renderPrompt={(country) => (
         <div>
           <p>Welk land hoort bij deze vlag?</p>
@@ -25,6 +25,11 @@ export default function VlaggenPage() {
             priority
           />
         </div>
+      )}
+      renderReviewItem={(q: Question) => (
+        <>
+          {flagEmoji(q.country.code)} vlag van <strong>{q.country.name}</strong>
+        </>
       )}
     />
   );

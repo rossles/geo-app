@@ -1,7 +1,8 @@
 "use client";
 
 import Quiz from "@/components/Quiz";
-import { Country } from "@/data/countries";
+import { Country, flagEmoji } from "@/data/countries";
+import { Question } from "@/lib/game";
 
 const getCapital = (c: Country) => c.capital;
 
@@ -11,14 +12,19 @@ export default function HoofdstedenPage() {
       title="Raad de hoofdstad"
       emoji="🏛️"
       getValue={getCapital}
-      promptLabel="hoofdstad van"
       renderPrompt={(country) => (
         <div>
           <p>Wat is de hoofdstad van:</p>
           <p className="country-name">
-            {country.flag} {country.name}
+            {flagEmoji(country.code)} {country.name}
           </p>
         </div>
+      )}
+      renderReviewItem={(q: Question) => (
+        <>
+          {flagEmoji(q.country.code)} {q.country.name}:{" "}
+          <strong>{q.country.capital}</strong>
+        </>
       )}
     />
   );

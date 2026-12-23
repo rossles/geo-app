@@ -209,6 +209,23 @@ body {
   background: #ee5253;
 }
 
+.btn.secondary {
+  background: #e9ecef;
+  color: #2d3142;
+}
+
+.btn.secondary:hover {
+  background: #dfe4ea;
+}
+
+.round-options {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
 .result-card {
   text-align: center;
 }

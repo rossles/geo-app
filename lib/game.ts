@@ -6,7 +6,8 @@ export type Question = {
   answer: string;
 };
 
-export const QUESTIONS_PER_ROUND = 10;
+export const DEFAULT_ROUND_SIZE = 10;
+export const ROUND_SIZE_OPTIONS = [10, 20];
 export const OPTIONS_PER_QUESTION = 4;
 
 function shuffle<T>(items: T[]): T[] {
@@ -26,10 +27,11 @@ function pickOptions(country: Country, getValue: (c: Country) => string): string
 }
 
 export function createRound(
-  getValue: (c: Country) => string
+  getValue: (c: Country) => string,
+  size: number = DEFAULT_ROUND_SIZE
 ): Question[] {
   return shuffle(countries)
-    .slice(0, QUESTIONS_PER_ROUND)
+    .slice(0, Math.min(size, countries.length))
     .map((country) => ({
       country,
       options: pickOptions(country, getValue),
