@@ -13,7 +13,7 @@ Een geografisch spel gebouwd met Next.js: bestuur een helikopter boven Europa en
 - Bestemmingen en startplaatsen liggen tot uiterlijk 40° oosterlengte (ongeveer Moskou). De laatste 10 bestemmingen worden uitgesloten bij de volgende keuze.
 - De **HUD** toont resttijd, bestemming, niveau, straal, bereikte steden, gevlogen kilometers, overlevingstijd en via reverse geocoding (Nominatim) boven welke plaats, provincie en land je vliegt.
 - **Full screen:** met de knop ⛶ Full screen in de HUD speelt het spel schermvullend (Esc of de knop verlaat weer). Op browsers zonder Fullscreen API (bijv. iPhone Safari) is de knop verborgen.
-- **Hintpijlen (optie op het startscherm, standaard aan):** elke 10 seconden verschijnt 2,5 seconde lang een grote, half-transparante pijl in een van de 4 hoofdrichtingen (noord, oost, zuid, west) rond de helikopter, wijzend in de richting van de bestemming. De richting wordt afgerond op de dichtstbijzijnde hoofdrichting.
+- **Hintpijlen (optie op het startscherm, standaard aan):** elke 10 seconden verschijnt kort (1,8 s, met snelle fade) een grote, half-transparante pijl (120 px) in een van de 8 richtingen rond de helikopter — noord, noordoost, oost, zuidoost, zuid, zuidwest, west of noordwest — afhankelijk van waar de bestemming het dichtst bij ligt.
 - Bij **game over** zoomt de kaart uit naar helikopter + gemiste bestemming, met stippellijn en gecentreerd naambordje. Eerst verschijnt een korte melding, na 4 seconden het scorepaneel.
 - **Topscores:** overlevingstijd, aantal steden en gevlogen km, bewaard in `localStorage` (top 10, met naam-invoer). Alleen vluchten met minstens één bereikte stad tellen mee.
 

@@ -427,7 +427,7 @@ export default function HelicopterGame() {
     ) {
       lastHintRef.current = ts;
       const bearing = bearingDeg(pos, hintTarget);
-      const snapped = (Math.round(bearing / 90) * 90) % 360;
+      const snapped = (Math.round(bearing / 45) * 45) % 360;
       setHint({ id: ts, bearing: snapped });
     }
 
@@ -687,12 +687,12 @@ export default function HelicopterGame() {
         {phase === "playing" && hint && (
           <div
             key={hint.id}
-            className={`heli-hint-arrow heli-hint-${hint.bearing / 90}`}
+            className={`heli-hint-arrow heli-hint-${hint.bearing / 45}`}
           >
             <svg
               viewBox="0 0 64 64"
-              width="80"
-              height="80"
+              width="120"
+              height="120"
               style={{ transform: `rotate(${hint.bearing}deg)` }}
             >
               <path

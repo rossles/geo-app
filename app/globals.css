@@ -394,14 +394,14 @@ body {
 
 .heli-hint-arrow {
   position: absolute;
-  width: 80px;
-  height: 80px;
+  width: 120px;
+  height: 120px;
   z-index: 1500;
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: heli-hint-fade 2.5s ease-out forwards;
+  animation: heli-hint-fade 1.8s ease-out forwards;
 }
 
 .heli-hint-0 {
@@ -411,31 +411,51 @@ body {
 }
 
 .heli-hint-1 {
+  top: 5%;
+  right: 5%;
+}
+
+.heli-hint-2 {
   top: 50%;
   right: 5%;
   transform: translateY(-50%);
 }
 
-.heli-hint-2 {
+.heli-hint-3 {
+  bottom: 5%;
+  right: 5%;
+}
+
+.heli-hint-4 {
   bottom: 5%;
   left: 50%;
   transform: translateX(-50%);
 }
 
-.heli-hint-3 {
+.heli-hint-5 {
+  bottom: 5%;
+  left: 5%;
+}
+
+.heli-hint-6 {
   top: 50%;
   left: 5%;
   transform: translateY(-50%);
+}
+
+.heli-hint-7 {
+  top: 5%;
+  left: 5%;
 }
 
 @keyframes heli-hint-fade {
   0% {
     opacity: 0;
   }
-  10% {
+  8% {
     opacity: 0.8;
   }
-  75% {
+  55% {
     opacity: 0.8;
   }
   100% {
