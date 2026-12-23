@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { feature } from "topojson-client";
 import { cities, City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
 
@@ -18,6 +19,8 @@ const START_SECONDS = 20;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
 const STORAGE_KEY = "geo-app-helikopter-topscores";
+const BORDERS_URL =
+  "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
   [72, 45],
@@ -135,6 +138,7 @@ export default function HelicopterGame() {
   const [finalStats, setFinalStats] = useState({ seconds: 0, visited: 0 });
   const [playerName, setPlayerName] = useState("");
   const [saved, setSaved] = useState(false);
+  const [showPanel, setShowPanel] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const miniMapContainerRef = useRef<HTMLDivElement>(null);
@@ -154,9 +158,14 @@ export default function HelicopterGame() {
   const frameRef = useRef(0);
   const lastTsRef = useRef(0);
   const hudLastRef = useRef(0);
+  const panelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function destroyMap() {
     cancelAnimationFrame(frameRef.current);
+    if (panelTimerRef.current) {
+      clearTimeout(panelTimerRef.current);
+      panelTimerRef.current = null;
+    }
     mapRef.current?.remove();
     mapRef.current = null;
     heliRef.current = null;
@@ -199,6 +208,8 @@ export default function HelicopterGame() {
     });
     setScores(loadScores());
     setPhase("gameover");
+    setShowPanel(false);
+    panelTimerRef.current = setTimeout(() => setShowPanel(true), 4000);
   }
 
   function loop(ts: number) {
@@ -344,15 +355,10 @@ export default function HelicopterGame() {
         touchZoom: false,
       });
       mini.attributionControl.setPrefix(false);
-      L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        {
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          subdomains: "abcd",
-          maxZoom: 19,
-        }
-      ).addTo(mini);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(mini);
       miniMapRef.current = mini;
       miniRectRef.current = L.rectangle(map.getBounds(), {
         color: "#e17055",
@@ -366,6 +372,37 @@ export default function HelicopterGame() {
         }
       });
     }
+
+    const mini = miniMapRef.current;
+    void (async () => {
+      try {
+        const res = await fetch(BORDERS_URL);
+        const topo = await res.json();
+        const geo = feature(topo, topo.objects.countries);
+        if (mapRef.current === map) {
+          L.geoJSON(geo, {
+            style: {
+              color: "#4a5568",
+              weight: 1.5,
+              opacity: 0.85,
+              fillOpacity: 0,
+            },
+            interactive: false,
+          }).addTo(map);
+        }
+        if (mini && miniMapRef.current === mini) {
+          L.geoJSON(geo, {
+            style: {
+              color: "#8a94a6",
+              weight: 0.7,
+              opacity: 0.9,
+              fillOpacity: 0,
+            },
+            interactive: false,
+          }).addTo(mini);
+        }
+      } catch {}
+    })();
 
     const icon = L.divIcon({
       className: "heli-icon",
@@ -441,6 +478,7 @@ export default function HelicopterGame() {
   function startGame() {
     const level = DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
     destroyMap();
+    setShowPanel(false);
     keysRef.current.clear();
 
     const pool = cities.filter((c) => c.population >= level.minPopulation);
@@ -473,6 +511,7 @@ export default function HelicopterGame() {
 
   function goToStart() {
     destroyMap();
+    setShowPanel(false);
     setPhase("start");
   }
 
@@ -600,7 +639,11 @@ export default function HelicopterGame() {
           </div>
         )}
 
-        {phase === "gameover" && (
+        {phase === "gameover" && !showPanel && (
+          <div className="heli-banner">⛽ Brandstof op!</div>
+        )}
+
+        {phase === "gameover" && showPanel && (
           <div className="heli-overlay gameover">
             <div className="card heli-panel">
               <h2>Brandstof op!</h2>
