@@ -52,7 +52,7 @@ type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
 
 type Phase = "start" | "playing" | "gameover";
 
-type Score = { name: string; seconds: number };
+type Score = { name: string; seconds: number; visited: number };
 
 type Hud = {
   timeLeft: number;
@@ -65,8 +65,13 @@ function loadScores(): Score[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Score[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = JSON.parse(raw) as Partial<Score>[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((s) => ({
+      name: String(s.name ?? "Anoniem"),
+      seconds: Number(s.seconds) || 0,
+      visited: Number(s.visited) || 0,
+    }));
   } catch {
     return [];
   }
@@ -105,7 +110,8 @@ function TopScores({ scores }: { scores: Score[] }) {
       <ol>
         {scores.map((s, i) => (
           <li key={`${s.name}-${i}`}>
-            <strong>{s.name}</strong> — {s.seconds} seconden
+            <strong>{s.name}</strong> — {s.seconds} seconden · {s.visited}{" "}
+            {s.visited === 1 ? "stad" : "steden"}
           </li>
         ))}
       </ol>
@@ -292,8 +298,6 @@ export default function HelicopterGame() {
           <circle cx="32" cy="32" r="25" fill="rgba(45,49,66,0.08)" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
           <line x1="32" y1="7" x2="32" y2="57" stroke="#2d3142" stroke-width="3" stroke-linecap="round"/>
           <line x1="7" y1="32" x2="57" y2="32" stroke="#2d3142" stroke-width="3" stroke-linecap="round"/>
-          <line x1="14.3" y1="14.3" x2="49.7" y2="49.7" stroke="#2d3142" stroke-width="3" stroke-linecap="round"/>
-          <line x1="49.7" y1="14.3" x2="14.3" y2="49.7" stroke="#2d3142" stroke-width="3" stroke-linecap="round"/>
         </g>
         <line x1="24" y1="24" x2="24" y2="46" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/>
         <line x1="40" y1="24" x2="40" y2="46" stroke="#2d3142" stroke-width="2.5" stroke-linecap="round"/>
@@ -356,6 +360,7 @@ export default function HelicopterGame() {
     scores.length > 0 ? Math.min(...scores.map((s) => s.seconds)) : 0;
   const qualifies =
     finalStats.seconds > 0 &&
+    finalStats.visited > 0 &&
     (scores.length < MAX_SCORES || finalStats.seconds > lowestScore);
 
   const currentLevel =
@@ -363,7 +368,7 @@ export default function HelicopterGame() {
 
   function saveScore() {
     const name = playerName.trim() || "Anoniem";
-    const next = [...scores, { name, seconds: finalStats.seconds }]
+    const next = [...scores, { name, seconds: finalStats.seconds, visited: finalStats.visited }]
       .sort((a, b) => b.seconds - a.seconds)
       .slice(0, MAX_SCORES);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -466,6 +471,12 @@ export default function HelicopterGame() {
                 </div>
               )}
               {saved && <p>✅ Score opgeslagen in de topscorelijst!</p>}
+              {finalStats.visited === 0 && (
+                <p className="result-text">
+                  Je hebt geen stad bereikt, dus deze vlucht telt niet mee voor
+                  de topscorelijst.
+                </p>
+              )}
 
               <TopScores scores={scores} />
 
