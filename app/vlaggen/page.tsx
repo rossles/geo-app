@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Quiz from "@/components/Quiz";
 import { Country, flagEmoji } from "@/data/countries";
 import { Question } from "@/lib/game";
@@ -16,16 +15,11 @@ export default function VlaggenPage() {
       renderPrompt={(country) => (
         <div>
           <p>Welk land hoort bij deze vlag?</p>
-          <div className="flag-wrapper">
-            <Image
-              src={`https://flagcdn.com/w320/${country.code}.png`}
-              alt="Te raden vlag"
-              fill
-              sizes="(max-width: 640px) 90vw, 320px"
-              style={{ objectFit: "contain" }}
-              priority
-            />
-          </div>
+          <img
+            className="flag-img"
+            src={`https://flagcdn.com/w320/${country.code}.png`}
+            alt="Te raden vlag"
+          />
         </div>
       )}
       renderReviewItem={(q: Question) => (
