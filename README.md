@@ -24,7 +24,7 @@ Open daarna [http://localhost:3000](http://localhost:3000).
 
 ## Techniek
 
-- Next.js 14 (App Router) + TypeScript
+- Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - Landen-data in `data/countries.ts`
 - Spel-logica (ronde samenstellen, antwoorden shuffle, ronde-grootte) in `lib/game.ts`
 - Gedeelde quiz-component in `components/Quiz.tsx`
