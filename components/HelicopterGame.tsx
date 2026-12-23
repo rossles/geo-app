@@ -23,8 +23,9 @@ const BORDERS_URL =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
-  [72, 45],
+  [72, 40],
 ];
+const MAX_LNG = 40;
 
 const RADIUS_OPTIONS = [15, 10, 5] as const;
 type RadiusOption = (typeof RADIUS_OPTIONS)[number];
@@ -34,8 +35,8 @@ const DIFFICULTIES = [
     id: "easy",
     emoji: "🌱",
     label: "Makkelijk",
-    minPopulation: 100_000,
-    description: "Steden van 100.000+ inwoners: veel doelen en korte vluchten.",
+    minPopulation: 500_000,
+    description: "Alleen grote steden (500.000+): goed herkenbaar op de kaart.",
   },
   {
     id: "medium",
@@ -48,8 +49,8 @@ const DIFFICULTIES = [
     id: "hard",
     emoji: "🔥",
     label: "Moeilijk",
-    minPopulation: 500_000,
-    description: "Alleen metropolen van 500.000+ inwoners: weinig doelen, lange vluchten.",
+    minPopulation: 100_000,
+    description: "Ook kleinere steden (100.000+): lastiger te vinden op de kaart.",
   },
 ] as const;
 
@@ -89,7 +90,10 @@ function pickTarget(
   timeLeft: number
 ): City {
   const pool = cities.filter(
-    (c) => c.population >= minPopulation && (!current || c.name !== current.name)
+    (c) =>
+      c.population >= minPopulation &&
+      c.lng <= MAX_LNG &&
+      (!current || c.name !== current.name)
   );
   const reachableKm = (SPEED_M_PER_S / 1000) * timeLeft * REACHABLE_FACTOR;
   const maxKm = Math.min(TARGET_MAX_KM, Math.max(reachableKm, TARGET_MIN_KM));
@@ -342,9 +346,9 @@ export default function HelicopterGame() {
 
     if (miniMapContainerRef.current && !miniMapRef.current) {
       const mini = L.map(miniMapContainerRef.current, {
-        center: [54, 15],
-        zoom: 3,
-        minZoom: 3,
+        center: [56, 18],
+        zoom: 2,
+        minZoom: 2,
         maxZoom: 3,
         zoomControl: false,
         scrollWheelZoom: false,
@@ -360,17 +364,28 @@ export default function HelicopterGame() {
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(mini);
       miniMapRef.current = mini;
-      miniRectRef.current = L.rectangle(map.getBounds(), {
+      mini.fitBounds(EUROPE_BOUNDS, { padding: [10, 10] });
+      const updateMiniRect = () => {
+        const main = mapRef.current;
+        const rect = miniRectRef.current;
+        if (!main || !rect) return;
+        const b = main.getBounds();
+        const c = b.getCenter();
+        const latSpan = Math.max(b.getNorth() - b.getSouth(), 8);
+        const lngSpan = Math.max(b.getEast() - b.getWest(), 12);
+        rect.setBounds([
+          [c.lat - latSpan / 2, c.lng - lngSpan / 2],
+          [c.lat + latSpan / 2, c.lng + lngSpan / 2],
+        ]);
+      };
+      miniRectRef.current = L.rectangle([[0, 0], [1, 1]], {
         color: "#e17055",
         weight: 2,
         fillColor: "#e17055",
-        fillOpacity: 0.15,
+        fillOpacity: 0.25,
       }).addTo(mini);
-      map.on("move", () => {
-        if (miniRectRef.current && mapRef.current) {
-          miniRectRef.current.setBounds(mapRef.current.getBounds());
-        }
-      });
+      updateMiniRect();
+      map.on("move", updateMiniRect);
     }
 
     const mini = miniMapRef.current;
@@ -481,7 +496,9 @@ export default function HelicopterGame() {
     setShowPanel(false);
     keysRef.current.clear();
 
-    const pool = cities.filter((c) => c.population >= level.minPopulation);
+    const pool = cities.filter(
+      (c) => c.population >= level.minPopulation && c.lng <= MAX_LNG
+    );
     const startCity = pool[Math.floor(Math.random() * pool.length)];
     posRef.current = { lat: startCity.lat, lng: startCity.lng };
 
