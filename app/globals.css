@@ -120,10 +120,10 @@ body {
 
 .heli-hud-bottom {
   display: flex;
-  gap: 16px;
+  gap: 32px;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
   border-top: 1px solid #eef0f3;
   padding-top: 10px;
 }
@@ -491,4 +491,31 @@ body {
   100% {
     opacity: 0;
   }
+}
+
+.heli-city-label {
+  background: transparent;
+  border: none;
+}
+
+.heli-city-label span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -160%);
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.88);
+  color: #2d3142;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(45, 49, 66, 0.18);
+}
+
+.heli-city-label.target span {
+  background: rgba(225, 112, 85, 0.95);
+  color: #ffffff;
 }
