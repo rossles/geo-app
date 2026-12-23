@@ -9,10 +9,11 @@ import { distanceKm, LatLng } from "@/lib/geo";
 
 const START_POSITION: LatLng = { lat: 52.0907, lng: 5.1214 };
 const ZOOM = 12;
-const SPEED_M_PER_S = 6000;
+const SPEED_M_PER_S = 8000;
 const ARRIVAL_RADIUS_KM = 10;
 const TARGET_MIN_KM = 30;
-const TARGET_MAX_KM = 140;
+const TARGET_MAX_KM = 200;
+const REACHABLE_FACTOR = 0.85;
 const MARKER_VISIBLE_KM = 25;
 const START_SECONDS = 30;
 const BONUS_SECONDS = 30;
@@ -22,6 +23,32 @@ const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
   [72, 45],
 ];
+
+const DIFFICULTIES = [
+  {
+    id: "easy",
+    emoji: "🌱",
+    label: "Makkelijk",
+    minPopulation: 100_000,
+    description: "Steden van 100.000+ inwoners: veel doelen en korte vluchten.",
+  },
+  {
+    id: "medium",
+    emoji: "🌿",
+    label: "Gemiddeld",
+    minPopulation: 250_000,
+    description: "Steden van 250.000+ inwoners.",
+  },
+  {
+    id: "hard",
+    emoji: "🔥",
+    label: "Moeilijk",
+    minPopulation: 500_000,
+    description: "Alleen metropolen van 500.000+ inwoners: weinig doelen, lange vluchten.",
+  },
+] as const;
+
+type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
 
 type Phase = "start" | "playing" | "gameover";
 
@@ -46,17 +73,29 @@ function loadScores(): Score[] {
   }
 }
 
-function pickTarget(from: LatLng, current: City | null): City {
-  const inRange = cities.filter((c) => {
-    if (current && c.name === current.name) return false;
+function pickTarget(
+  from: LatLng,
+  current: City | null,
+  minPopulation: number,
+  timeLeft: number
+): City {
+  const pool = cities.filter(
+    (c) => c.population >= minPopulation && (!current || c.name !== current.name)
+  );
+  const reachableKm = (SPEED_M_PER_S / 1000) * timeLeft * REACHABLE_FACTOR;
+  const maxKm = Math.min(TARGET_MAX_KM, Math.max(reachableKm, TARGET_MIN_KM));
+
+  let candidates = pool.filter((c) => {
     const d = distanceKm(from, c);
-    return d >= TARGET_MIN_KM && d <= TARGET_MAX_KM;
+    return d >= TARGET_MIN_KM && d <= maxKm;
   });
-  const pool =
-    inRange.length > 0
-      ? inRange
-      : cities.filter((c) => !current || c.name !== current.name);
-  return pool[Math.floor(Math.random() * pool.length)];
+  if (candidates.length === 0) {
+    candidates = pool.filter((c) => distanceKm(from, c) <= maxKm);
+  }
+  if (candidates.length === 0) {
+    candidates = pool;
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
 function TopScores({ scores }: { scores: Score[] }) {
@@ -77,6 +116,7 @@ function TopScores({ scores }: { scores: Score[] }) {
 
 export default function HelicopterGame() {
   const [phase, setPhase] = useState<Phase>("start");
+  const [difficulty, setDifficulty] = useState<DifficultyId>("medium");
   const [hud, setHud] = useState<Hud>({
     timeLeft: START_SECONDS,
     distance: 0,
@@ -95,6 +135,7 @@ export default function HelicopterGame() {
   const circleRef = useRef<L.Circle | null>(null);
   const posRef = useRef<LatLng>({ ...START_POSITION });
   const targetRef = useRef<City | null>(null);
+  const minPopulationRef = useRef(250_000);
   const timeLeftRef = useRef(START_SECONDS);
   const elapsedRef = useRef(0);
   const visitedRef = useRef(0);
@@ -199,7 +240,12 @@ export default function HelicopterGame() {
         visitedRef.current += 1;
         circleRef.current?.remove();
         circleRef.current = null;
-        targetRef.current = pickTarget(pos, target);
+        targetRef.current = pickTarget(
+          pos,
+          target,
+          minPopulationRef.current,
+          timeLeftRef.current
+        );
       }
     }
 
@@ -267,13 +313,21 @@ export default function HelicopterGame() {
     };
   }, [phase]);
 
-  function startGame() {
+  function startGame(levelId: DifficultyId) {
+    const level = DIFFICULTIES.find((d) => d.id === levelId) ?? DIFFICULTIES[1];
     keysRef.current.clear();
     posRef.current = { ...START_POSITION };
     timeLeftRef.current = START_SECONDS;
     elapsedRef.current = 0;
     visitedRef.current = 0;
-    targetRef.current = pickTarget(posRef.current, null);
+    minPopulationRef.current = level.minPopulation;
+    setDifficulty(level.id);
+    targetRef.current = pickTarget(
+      posRef.current,
+      null,
+      level.minPopulation,
+      START_SECONDS
+    );
     const target = targetRef.current;
     setSaved(false);
     setPlayerName("");
@@ -293,6 +347,9 @@ export default function HelicopterGame() {
   const qualifies =
     finalStats.seconds > 0 &&
     (scores.length < MAX_SCORES || finalStats.seconds > lowestScore);
+
+  const currentLevel =
+    DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
 
   function saveScore() {
     const name = playerName.trim() || "Anoniem";
@@ -327,7 +384,8 @@ export default function HelicopterGame() {
             : "🎯 —"}
         </div>
         <div className="heli-stats">
-          ✅ {hud.visited} steden · 🕐 {Math.floor(hud.elapsed)}s
+          {currentLevel.emoji} {currentLevel.label} · ✅ {hud.visited} steden · 🕐{" "}
+          {Math.floor(hud.elapsed)}s
         </div>
       </div>
 
@@ -342,18 +400,30 @@ export default function HelicopterGame() {
               <h2>Klaar voor take-off?</h2>
               <p>
                 Je vliegt in een helikopter boven Europa. Je krijgt een stad
-                te zien met meer dan 500.000 inwoners en moet er binnen{" "}
-                {START_SECONDS} seconden zijn. Haal je dat? Dan krijg je er{" "}
-                {BONUS_SECONDS} seconden bij. Hoe lang houd jij het vol?
+                te zien en moet er binnen {START_SECONDS} seconden zijn. Haal
+                je dat? Dan krijg je er {BONUS_SECONDS} seconden bij. Hoe lang
+                houd jij het vol?
               </p>
               <p>
                 <strong>Besturing:</strong> pijltjestoetsen of WASD. De
                 afstand tot je doel staat bovenin; vanaf {MARKER_VISIBLE_KM}{" "}
                 km zie je de landingscirkel verschijnen.
               </p>
-              <button className="btn primary" onClick={startGame}>
-                Start vlucht
-              </button>
+              <h3>Kies je niveau</h3>
+              <div className="heli-levels">
+                {DIFFICULTIES.map((level) => (
+                  <button
+                    key={level.id}
+                    className="heli-level"
+                    onClick={() => startGame(level.id)}
+                  >
+                    <strong>
+                      {level.emoji} {level.label}
+                    </strong>
+                    <span>{level.description}</span>
+                  </button>
+                ))}
+              </div>
               <TopScores scores={scores} />
             </div>
           </div>
@@ -367,7 +437,7 @@ export default function HelicopterGame() {
                 Je hield het {finalStats.seconds} seconden vol
               </p>
               <p className="result-text">
-                {finalStats.visited}{" "}
+                {currentLevel.emoji} {currentLevel.label} · {finalStats.visited}{" "}
                 {finalStats.visited === 1 ? "stad" : "steden"} bereikt
               </p>
 
@@ -390,8 +460,17 @@ export default function HelicopterGame() {
               <TopScores scores={scores} />
 
               <div className="round-options">
-                <button className="btn primary" onClick={startGame}>
+                <button
+                  className="btn primary"
+                  onClick={() => startGame(difficulty)}
+                >
                   Nog een vlucht
+                </button>
+                <button
+                  className="btn secondary"
+                  onClick={() => setPhase("start")}
+                >
+                  Kies ander niveau
                 </button>
               </div>
             </div>

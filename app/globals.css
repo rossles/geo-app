@@ -359,3 +359,38 @@ body {
   margin: 8px 0 0;
   padding-left: 22px;
 }
+
+.heli-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.heli-level {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  font-family: inherit;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid #dfe4ea;
+  background: #f8f9fa;
+  cursor: pointer;
+  color: #2d3142;
+}
+
+.heli-level:hover {
+  background: #e9ecef;
+  border-color: #a29bfe;
+}
+
+.heli-level strong {
+  font-size: 1.1rem;
+}
+
+.heli-level span {
+  color: #4f5d75;
+  font-size: 0.95rem;
+}
