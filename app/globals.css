@@ -273,7 +273,7 @@ body {
 }
 
 .heli-page {
-  max-width: 900px;
+  max-width: 1100px;
 }
 
 .heli-hud {
@@ -301,8 +301,8 @@ body {
 
 .heli-container {
   position: relative;
-  height: 65vh;
-  min-height: 420px;
+  height: 78vh;
+  min-height: 480px;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 8px 20px rgba(45, 49, 66, 0.12);
