@@ -15,11 +15,11 @@ Een geografisch spel gebouwd met Next.js: bestuur een helikopter boven Europa en
 - Je start boven een **willekeurige stad** in Europa en krijgt een bestemming te zien. Je ziet alleen stad en land, geen afstand.
 - **Besturing:** pijltjestoetsen of WASD. De helikopter (zelfgemaakte SVG van bovenaf, met draaiende rotor) draait mee met je vliegrichting.
 - **Bestemming:** een groot 🎯-label op de kaart toont de bestemmingsplaats. Het lettertype is 2,1 rem, ongeveer 1,5× de bestemmingstekst in de HUD.
-- **Aankomst:** de instelbare landingsstraal is verwijderd. Een stad wordt bereikt zodra je binnen vaste **10 km** van de bestemming komt; er wordt geen landingscirkel meer getoond.
-- **Tijd:** je start met 30 seconden; elke arrivé levert 20 seconden extra. Je overgebleven tijd telt mee voor de afstand van je volgende bestemming. Elke vlucht krijgt minimaal de benodigde tijd + 25% marge, zodat een bestemming altijd haalbaar is.
+- **Aankomst:** de helikopter moet het 🎯-label echt raken. Contact wordt per frame tussen de schermrechthoeken van de helikopter en het label gedetecteerd; er is geen afstandscirkel meer.
+- **Tijd per been:** er is geen vaste bonus meer per stad. De tijd wordt altijd berekend als afstand ÷ snelheid × tijdmarge. Makkelijk gebruikt 12 km/s en marge 1,15; gemiddeld en moeilijk gebruiken 10 km/s en marge 1,25. Dit geldt ook voor het eerste been.
 - Bestemmingen en startplaatsen liggen tot uiterlijk 40° oosterlengte (ongeveer Moskou). De laatste 10 bestemmingen worden uitgesloten bij de volgende keuze.
-- De **HUD** verschijnt alleen tijdens het vliegen en na game over. Bovenaan staan locatie en vluchtstatistieken; onderaan staan gecentreerd en in grote tekst de resterende seconden en bestemming.
-- **Hintpijlen (optie bij de niveaukeuze, standaard aan):** elke 10 seconden verschijnt kort een grote, half-transparante pijl in een van de 8 richtingen rond de helikopter.
+- De **HUD** verschijnt alleen tijdens het vliegen en na game over. Bovenaan staan locatie en vluchtstatistieken; onderaan staan gecentreerd en in grote tekst de resterende seconden en bestemming. Boven zee verschijnt ook de zeenaam, bijvoorbeeld `Boven zee: Noordzee`.
+- **Hintpijlen (optie bij de niveaukeuze, standaard aan):** bij elke nieuwe bestemming verschijnt de eerste pijl na maximaal 10 seconden. Bij weinig resterende tijd wordt dat vervroegd tot uiterlijk de helft van de resterende tijd (minimaal 1 seconde); volgende pijlen hebben een interval van 10 seconden. De pijl wijst in een van de 8 richtingen rond de helikopter.
 - **Full screen:** de knop ⛶ Full screen staat op de menu-schermen en in de HUD. Esc verlaat fullscreen weer. Op browsers zonder Fullscreen API is de knop verborgen.
 
 ## Topscores en opslag
@@ -44,7 +44,8 @@ Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst doo
 - `data/cities.ts`: 220 Europese steden met coördinaten en inwonertal
 - `lib/geo.ts`: haversine-afstandsberekening
 - Kaarttegels en reverse geocoding via OpenStreetMap/Nominatim (met throttling: max 1 verzoek per 5 s en alleen na 10 km verplaatsing)
+- Zeenamen via een eenmalig lazy geladen Natural Earth-bestand (publiek domein), met lokale punt-in-polygoon-detectie en Nederlandse namen waar beschikbaar
 
 ## Instelbare constanten
 
-Bovenaan `components/HelicopterGame.tsx`: `ZOOM`, `SPEED_M_PER_S`, `START_SECONDS`, `BONUS_SECONDS`, `ARRIVAL_RADIUS_KM`, `TARGET_MIN_KM`, `TARGET_MAX_KM`, `REACHABLE_FACTOR`, `TIME_MARGIN`, `HISTORY_SIZE`, `HINT_INTERVAL_MS`, `MAX_LNG` en `MAX_SCORES`.
+Bovenaan `components/HelicopterGame.tsx`: `ZOOM`, `TARGET_SELECTION_SECONDS`, `TARGET_MIN_KM`, `TARGET_MAX_KM`, `REACHABLE_FACTOR`, `HISTORY_SIZE`, `HINT_INTERVAL_MS`, `MIN_HINT_DELAY_MS`, `MAX_LNG` en `MAX_SCORES`. Snelheid en tijdmarge staan per niveau in `DIFFICULTIES`.

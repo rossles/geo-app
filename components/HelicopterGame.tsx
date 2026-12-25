@@ -7,17 +7,16 @@ import { cities, City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
 
 const ZOOM = 11;
-const SPEED_M_PER_S = 10000;
 const TARGET_MIN_KM = 30;
 const TARGET_MAX_KM = 400;
 const REACHABLE_FACTOR = 0.85;
-const TIME_MARGIN = 1.25;
-const ARRIVAL_RADIUS_KM = 10;
-const START_SECONDS = 30;
-const BONUS_SECONDS = 20;
+const TARGET_SELECTION_SECONDS = 30;
 const MAX_SCORES = 10;
 const HISTORY_SIZE = 10;
 const HINT_INTERVAL_MS = 10000;
+const MIN_HINT_DELAY_MS = 1000;
+const SEA_DATA_URL =
+  "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_geography_marine_polys.geojson";
 const STORAGE_KEY = "geo-app-helikopter-topscores-v2";
 const LEGACY_STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
@@ -32,13 +31,18 @@ const DIFFICULTIES = [
     emoji: "🌱",
     label: "Makkelijk",
     minPopulation: 500_000,
-    description: "Alleen grote steden (500.000+): goed herkenbaar op de kaart.",
+    speedMPerS: 12_000,
+    timeMargin: 1.15,
+    description:
+      "Alleen grote steden (500.000+): snellere helikopter en een krapper tijdmarge.",
   },
   {
     id: "medium",
     emoji: "🌿",
     label: "Gemiddeld",
     minPopulation: 250_000,
+    speedMPerS: 10_000,
+    timeMargin: 1.25,
     description: "Steden van 250.000+ inwoners.",
   },
   {
@@ -46,6 +50,8 @@ const DIFFICULTIES = [
     emoji: "🔥",
     label: "Moeilijk",
     minPopulation: 100_000,
+    speedMPerS: 10_000,
+    timeMargin: 1.25,
     description: "Ook kleinere steden (100.000+): lastiger te vinden op de kaart.",
   },
 ] as const;
@@ -96,6 +102,89 @@ function loadScores(): ScoreBook {
   }
 }
 
+type SeaPolygon = number[][][];
+type SeaFeature = {
+  properties: {
+    name?: string | null;
+    name_en?: string | null;
+    name_nl?: string | null;
+  };
+  geometry: {
+    type: string;
+    coordinates: SeaPolygon | SeaPolygon[];
+  };
+};
+
+let seaFeaturesPromise: Promise<SeaFeature[]> | null = null;
+
+function pointInRing(lng: number, lat: number, ring: number[][]) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    const intersects =
+      (yi > lat) !== (yj > lat) &&
+      lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInPolygon(lng: number, lat: number, polygon: SeaPolygon) {
+  return (
+    pointInRing(lng, lat, polygon[0]) &&
+    !polygon.slice(1).some((ring) => pointInRing(lng, lat, ring))
+  );
+}
+
+async function seaNameAt(lat: number, lng: number) {
+  try {
+    if (!seaFeaturesPromise) {
+      seaFeaturesPromise = fetch(SEA_DATA_URL).then(async (response) => {
+        if (!response.ok) throw new Error("Zeedata ophalen mislukt");
+        const data = (await response.json()) as { features: SeaFeature[] };
+        return data.features;
+      });
+    }
+    const features = await seaFeaturesPromise;
+    for (const feature of features) {
+      const geometry = feature.geometry;
+      const polygons =
+        geometry.type === "Polygon"
+          ? [geometry.coordinates as SeaPolygon]
+          : (geometry.coordinates as SeaPolygon[]);
+      if (polygons.some((polygon) => pointInPolygon(lng, lat, polygon))) {
+        return (
+          feature.properties.name_nl ||
+          feature.properties.name_en ||
+          feature.properties.name ||
+          null
+        );
+      }
+    }
+    return null;
+  } catch {
+    seaFeaturesPromise = null;
+    return null;
+  }
+}
+
+function legTimeSeconds(
+  distance: number,
+  speedMPerS: number,
+  timeMargin: number
+) {
+  return (distance / (speedMPerS / 1000)) * timeMargin;
+}
+
+function firstHintDelayMs(timeLeftSeconds: number) {
+  const remainingMs = Math.max(0, timeLeftSeconds * 1000);
+  return Math.min(
+    HINT_INTERVAL_MS,
+    Math.max(MIN_HINT_DELAY_MS, remainingMs / 2)
+  );
+}
+
 function bearingDeg(from: LatLng, to: LatLng): number {
   const phi1 = (from.lat * Math.PI) / 180;
   const phi2 = (to.lat * Math.PI) / 180;
@@ -111,6 +200,7 @@ function pickTarget(
   from: LatLng,
   current: City | null,
   minPopulation: number,
+  speedMPerS: number,
   timeLeft: number,
   recent: string[]
 ): City {
@@ -126,7 +216,7 @@ function pickTarget(
       (c) => c.population >= minPopulation && c.lng <= MAX_LNG
     );
   }
-  const reachableKm = (SPEED_M_PER_S / 1000) * timeLeft * REACHABLE_FACTOR;
+  const reachableKm = (speedMPerS / 1000) * timeLeft * REACHABLE_FACTOR;
   const maxKm = Math.min(TARGET_MAX_KM, Math.max(reachableKm, TARGET_MIN_KM));
 
   const withDistance = pool.map((city) => ({
@@ -183,12 +273,30 @@ function targetIcon(target: City) {
   });
 }
 
+function isTouchingTarget(
+  heliMarker: L.Marker | null,
+  targetMarker: L.Marker | null
+) {
+  const heliElement = heliMarker?.getElement();
+  const labelElement = targetMarker?.getElement()?.querySelector("span");
+  if (!(heliElement instanceof HTMLElement)) return false;
+  if (!(labelElement instanceof HTMLElement)) return false;
+  const heli = heliElement.getBoundingClientRect();
+  const label = labelElement.getBoundingClientRect();
+  return (
+    heli.left <= label.right &&
+    heli.right >= label.left &&
+    heli.top <= label.bottom &&
+    heli.bottom >= label.top
+  );
+}
+
 export default function HelicopterGame() {
   const [phase, setPhase] = useState<Phase>("menu");
   const [difficulty, setDifficulty] = useState<DifficultyId>("medium");
   const [scoreTab, setScoreTab] = useState<DifficultyId>("easy");
   const [hud, setHud] = useState<Hud>({
-    timeLeft: START_SECONDS,
+    timeLeft: TARGET_SELECTION_SECONDS,
     target: null,
     visited: 0,
     elapsed: 0,
@@ -213,13 +321,15 @@ export default function HelicopterGame() {
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
   const targetRef = useRef<City | null>(null);
   const minPopulationRef = useRef(250_000);
-  const timeLeftRef = useRef(START_SECONDS);
+  const speedMPerSRef = useRef(10_000);
+  const timeMarginRef = useRef(1.25);
+  const timeLeftRef = useRef(TARGET_SELECTION_SECONDS);
   const elapsedRef = useRef(0);
   const visitedRef = useRef(0);
   const distanceFlownRef = useRef(0);
   const historyRef = useRef<string[]>([]);
   const hintsEnabledRef = useRef(true);
-  const lastHintRef = useRef(0);
+  const nextHintAtRef = useRef(0);
   const keysRef = useRef<Set<string>>(new Set());
   const frameRef = useRef(0);
   const lastTsRef = useRef(0);
@@ -286,7 +396,13 @@ export default function HelicopterGame() {
         const data = await res.json();
         if (cancelled) return;
         if (data.error) {
-          setLocation({ place: "Boven zee", province: "", country: "" });
+          const seaName = await seaNameAt(pos.lat, pos.lng);
+          if (cancelled) return;
+          setLocation({
+            place: seaName ? `Boven zee: ${seaName}` : "Boven zee",
+            province: "",
+            country: "",
+          });
           return;
         }
         const a = data.address ?? {};
@@ -372,7 +488,7 @@ export default function HelicopterGame() {
       const length = Math.hypot(dx, dy);
       dx /= length;
       dy /= length;
-      const meters = SPEED_M_PER_S * dt;
+      const meters = speedMPerSRef.current * dt;
       distanceFlownRef.current += meters / 1000;
       const pos = posRef.current;
       posRef.current = {
@@ -393,41 +509,43 @@ export default function HelicopterGame() {
     mapRef.current?.panTo([pos.lat, pos.lng], { animate: false });
 
     const target = targetRef.current;
-    if (target) {
-      const dist = distanceKm(pos, target);
-
-      if (dist <= ARRIVAL_RADIUS_KM) {
-        timeLeftRef.current += BONUS_SECONDS;
-        visitedRef.current += 1;
-        const nextTarget = pickTarget(
-          pos,
-          target,
-          minPopulationRef.current,
-          timeLeftRef.current,
-          historyRef.current
-        );
-        targetRef.current = nextTarget;
-        historyRef.current = [
-          ...historyRef.current,
-          nextTarget.name,
-        ].slice(-HISTORY_SIZE);
-        targetMarkerRef.current?.setLatLng([nextTarget.lat, nextTarget.lng]);
-        targetMarkerRef.current?.setIcon(targetIcon(nextTarget));
-        const nextDist = distanceKm(pos, nextTarget);
-        timeLeftRef.current = Math.max(
-          timeLeftRef.current,
-          (nextDist / (SPEED_M_PER_S / 1000)) * TIME_MARGIN
-        );
-      }
+    if (
+      target &&
+      isTouchingTarget(heliRef.current, targetMarkerRef.current)
+    ) {
+      visitedRef.current += 1;
+      const nextTarget = pickTarget(
+        pos,
+        target,
+        minPopulationRef.current,
+        speedMPerSRef.current,
+        timeLeftRef.current,
+        historyRef.current
+      );
+      targetRef.current = nextTarget;
+      historyRef.current = [
+        ...historyRef.current,
+        nextTarget.name,
+      ].slice(-HISTORY_SIZE);
+      targetMarkerRef.current?.setLatLng([nextTarget.lat, nextTarget.lng]);
+      targetMarkerRef.current?.setIcon(targetIcon(nextTarget));
+      const nextDist = distanceKm(pos, nextTarget);
+      timeLeftRef.current = legTimeSeconds(
+        nextDist,
+        speedMPerSRef.current,
+        timeMarginRef.current
+      );
+      setHint(null);
+      nextHintAtRef.current = ts + firstHintDelayMs(timeLeftRef.current);
     }
 
     const hintTarget = targetRef.current;
     if (
       hintsEnabledRef.current &&
       hintTarget &&
-      ts - lastHintRef.current >= HINT_INTERVAL_MS
+      ts >= nextHintAtRef.current
     ) {
-      lastHintRef.current = ts;
+      nextHintAtRef.current = ts + HINT_INTERVAL_MS;
       const bearing = bearingDeg(pos, hintTarget);
       const snapped = (Math.round(bearing / 45) * 45) % 360;
       setHint({ id: ts, bearing: snapped });
@@ -509,8 +627,9 @@ export default function HelicopterGame() {
       ).addTo(map);
     }
 
-    lastTsRef.current = performance.now();
-    lastHintRef.current = performance.now();
+    const now = performance.now();
+    lastTsRef.current = now;
+    nextHintAtRef.current = now + firstHintDelayMs(timeLeftRef.current);
     hudLastRef.current = 0;
     frameRef.current = requestAnimationFrame(loop);
   }, [phase]);
@@ -555,7 +674,9 @@ export default function HelicopterGame() {
       (c) => c.population >= level.minPopulation && c.lng <= MAX_LNG
     );
     const reachableKm =
-      (SPEED_M_PER_S / 1000) * START_SECONDS * REACHABLE_FACTOR;
+      (level.speedMPerS / 1000) *
+      TARGET_SELECTION_SECONDS *
+      REACHABLE_FACTOR;
     const maxStartKm = Math.min(
       TARGET_MAX_KM,
       Math.max(reachableKm, TARGET_MIN_KM)
@@ -574,7 +695,9 @@ export default function HelicopterGame() {
     posRef.current = { lat: startCity.lat, lng: startCity.lng };
 
     minPopulationRef.current = level.minPopulation;
-    timeLeftRef.current = START_SECONDS;
+    speedMPerSRef.current = level.speedMPerS;
+    timeMarginRef.current = level.timeMargin;
+    timeLeftRef.current = TARGET_SELECTION_SECONDS;
     elapsedRef.current = 0;
     visitedRef.current = 0;
     distanceFlownRef.current = 0;
@@ -583,15 +706,17 @@ export default function HelicopterGame() {
       posRef.current,
       startCity,
       level.minPopulation,
-      START_SECONDS,
+      level.speedMPerS,
+      TARGET_SELECTION_SECONDS,
       historyRef.current
     );
     historyRef.current = [targetRef.current.name];
     const target = targetRef.current;
     const startDist = distanceKm(posRef.current, target);
-    timeLeftRef.current = Math.max(
-      timeLeftRef.current,
-      (startDist / (SPEED_M_PER_S / 1000)) * TIME_MARGIN
+    timeLeftRef.current = legTimeSeconds(
+      startDist,
+      level.speedMPerS,
+      level.timeMargin
     );
     setSaved(false);
     setPlayerName("");
@@ -797,8 +922,9 @@ export default function HelicopterGame() {
                       onChange={(e) => setHintsEnabled(e.target.checked)}
                     />
                     <span>
-                      💡 Hintpijlen aan: elke 10 seconden verschijnt een grote
-                      pijl in de richting van de bestemming.
+                      💡 Hintpijlen aan: bij een nieuwe bestemming verschijnt de
+                      eerste pijl na maximaal 10 seconden, of eerder bij weinig
+                      resterende tijd.
                     </span>
                   </label>
                 </>
@@ -823,29 +949,28 @@ export default function HelicopterGame() {
                   <section className="heli-help-section">
                     <h3>🕹️ Besturing</h3>
                     <p>
-                      Gebruik de pijltjestoetsen of WASD. Zodra je binnen 10 km
-                      van de bestemmingsstad komt, is de stad bereikt en krijg
-                      je een nieuwe bestemming.
+                      Gebruik de pijltjestoetsen of WASD. Zodra de helikopter
+                      het 🎯-label raakt, is de stad bereikt en krijg je een
+                      nieuwe bestemming.
                     </p>
                   </section>
                   <section className="heli-help-section">
                     <h3>⏱️ Zo werkt de tijd</h3>
                     <p>
-                      Je start met {START_SECONDS} seconden. Elke bereikte stad
-                      levert {BONUS_SECONDS} seconden extra op en je
-                      overgebleven tijd gaat mee naar de volgende vlucht. De
-                      volgende bestemming past bij je resterende tijd; krijg je
-                      te weinig tijd, dan wordt die aangevuld zodat de vlucht
-                      altijd haalbaar is.
+                      De tijd voor elk vluchtbeen wordt berekend uit de afstand
+                      tot de bestemming: afstand gedeeld door de snelheid van
+                      je niveau, maal de tijdmarge. Er is geen vaste bonus meer
+                      per stad. Op makkelijk vliegt de helikopter sneller en is
+                      de tijdmarge krapper.
                     </p>
                   </section>
                   <section className="heli-help-section">
                     <h3>🏆 Scores en hints</h3>
                     <p>
                       Je overlevingstijd bepaalt je topscore. Alleen vluchten
-                      met minstens één bereikte stad tellen mee. Met hintpijlen
-                      aan zie je elke 10 seconden kort de richting van je
-                      bestemming.
+                      met minstens één bereikte stad tellen mee. Bij een nieuwe
+                      bestemming verschijnt de eerste hintpijl na maximaal 10
+                      seconden, of eerder als je resterende tijd kort is.
                     </p>
                   </section>
                 </>
