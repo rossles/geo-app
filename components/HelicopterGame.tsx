@@ -12,22 +12,19 @@ const TARGET_MIN_KM = 30;
 const TARGET_MAX_KM = 400;
 const REACHABLE_FACTOR = 0.85;
 const TIME_MARGIN = 1.25;
-const VISIBLE_FACTOR = 2.5;
-const FADE_START_FACTOR = 1.6;
+const ARRIVAL_RADIUS_KM = 10;
 const START_SECONDS = 30;
 const BONUS_SECONDS = 20;
 const MAX_SCORES = 10;
 const HISTORY_SIZE = 10;
 const HINT_INTERVAL_MS = 10000;
-const STORAGE_KEY = "geo-app-helikopter-topscores";
+const STORAGE_KEY = "geo-app-helikopter-topscores-v2";
+const LEGACY_STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
   [72, 40],
 ];
 const MAX_LNG = 40;
-
-const RADIUS_OPTIONS = [15, 10, 5] as const;
-type RadiusOption = (typeof RADIUS_OPTIONS)[number];
 
 const DIFFICULTIES = [
   {
@@ -55,9 +52,10 @@ const DIFFICULTIES = [
 
 type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
 
-type Phase = "start" | "playing" | "gameover";
+type Phase = "menu" | "levels" | "help" | "scores" | "playing" | "gameover";
 
 type Score = { name: string; seconds: number; visited: number; km: number };
+type ScoreBook = Record<DifficultyId, Score[]>;
 
 type Hud = {
   timeLeft: number;
@@ -69,20 +67,32 @@ type Hud = {
 
 type LocationInfo = { place: string; province: string; country: string };
 
-function loadScores(): Score[] {
+function emptyScores(): ScoreBook {
+  return { easy: [], medium: [], hard: [] };
+}
+
+function normalizeScores(value: unknown): Score[] {
+  if (!Array.isArray(value)) return [];
+  return (value as Partial<Score>[]).map((s) => ({
+    name: String(s.name ?? "Anoniem"),
+    seconds: Number(s.seconds) || 0,
+    visited: Number(s.visited) || 0,
+    km: Number(s.km) || 0,
+  }));
+}
+
+function loadScores(): ScoreBook {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as Partial<Score>[];
-    if (!Array.isArray(parsed)) return [];
-    return parsed.map((s) => ({
-      name: String(s.name ?? "Anoniem"),
-      seconds: Number(s.seconds) || 0,
-      visited: Number(s.visited) || 0,
-      km: Number(s.km) || 0,
-    }));
+    if (!raw) return emptyScores();
+    const parsed = JSON.parse(raw) as Partial<Record<DifficultyId, unknown>>;
+    return {
+      easy: normalizeScores(parsed.easy),
+      medium: normalizeScores(parsed.medium),
+      hard: normalizeScores(parsed.hard),
+    };
   } catch {
-    return [];
+    return emptyScores();
   }
 }
 
@@ -138,27 +148,45 @@ function pickTarget(
   return candidates[Math.floor(Math.random() * candidates.length)].city;
 }
 
-function TopScores({ scores }: { scores: Score[] }) {
-  if (scores.length === 0) return null;
+function TopScores({
+  scores,
+  title = "🏆 Topscores",
+}: {
+  scores: Score[];
+  title?: string;
+}) {
   return (
     <div className="review heli-scores">
-      <h3>🏆 Topscores</h3>
-      <ol>
-        {scores.map((s, i) => (
-          <li key={`${s.name}-${i}`}>
-            <strong>{s.name}</strong> — {s.seconds} seconden · {s.visited}{" "}
-            {s.visited === 1 ? "stad" : "steden"} · {s.km} km
-          </li>
-        ))}
-      </ol>
+      <h3>{title}</h3>
+      {scores.length === 0 ? (
+        <p>Nog geen scores op dit niveau. Wees de eerste!</p>
+      ) : (
+        <ol>
+          {scores.map((s, i) => (
+            <li key={`${s.name}-${i}`}>
+              <strong>{s.name}</strong> — {s.seconds} seconden · {s.visited}{" "}
+              {s.visited === 1 ? "stad" : "steden"} · {s.km} km
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
 
+function targetIcon(target: City) {
+  return L.divIcon({
+    className: "heli-target-label",
+    html: `<span>🎯 ${target.name}</span>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+  });
+}
+
 export default function HelicopterGame() {
-  const [phase, setPhase] = useState<Phase>("start");
+  const [phase, setPhase] = useState<Phase>("menu");
   const [difficulty, setDifficulty] = useState<DifficultyId>("medium");
-  const [radius, setRadius] = useState<RadiusOption>(10);
+  const [scoreTab, setScoreTab] = useState<DifficultyId>("easy");
   const [hud, setHud] = useState<Hud>({
     timeLeft: START_SECONDS,
     target: null,
@@ -166,7 +194,7 @@ export default function HelicopterGame() {
     elapsed: 0,
     km: 0,
   });
-  const [scores, setScores] = useState<Score[]>([]);
+  const [scores, setScores] = useState<ScoreBook>(() => emptyScores());
   const [finalStats, setFinalStats] = useState({ seconds: 0, visited: 0, km: 0 });
   const [playerName, setPlayerName] = useState("");
   const [saved, setSaved] = useState(false);
@@ -181,11 +209,10 @@ export default function HelicopterGame() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const heliRef = useRef<L.Marker | null>(null);
-  const circleRef = useRef<L.Circle | null>(null);
+  const targetMarkerRef = useRef<L.Marker | null>(null);
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
   const targetRef = useRef<City | null>(null);
   const minPopulationRef = useRef(250_000);
-  const radiusRef = useRef<number>(10);
   const timeLeftRef = useRef(START_SECONDS);
   const elapsedRef = useRef(0);
   const visitedRef = useRef(0);
@@ -208,10 +235,11 @@ export default function HelicopterGame() {
     mapRef.current?.remove();
     mapRef.current = null;
     heliRef.current = null;
-    circleRef.current = null;
+    targetMarkerRef.current = null;
   }
 
   useEffect(() => {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     setScores(loadScores());
   }, []);
 
@@ -367,51 +395,25 @@ export default function HelicopterGame() {
     const target = targetRef.current;
     if (target) {
       const dist = distanceKm(pos, target);
-      const radiusKm = radiusRef.current;
-      const visibleKm = radiusKm * VISIBLE_FACTOR;
-      const fadeStartKm = visibleKm * FADE_START_FACTOR;
 
-      if (dist <= fadeStartKm && mapRef.current) {
-        if (!circleRef.current) {
-          circleRef.current = L.circle([target.lat, target.lng], {
-            radius: radiusKm * 1000,
-            color: "#e17055",
-            weight: 2,
-            opacity: 0,
-            fillColor: "#fdcb6e",
-            fillOpacity: 0,
-          }).addTo(mapRef.current);
-        }
-        const fade = Math.min(
-          1,
-          Math.max(0, (visibleKm - dist) / (visibleKm - radiusKm))
-        );
-        circleRef.current.setStyle({
-          opacity: 0.9 * fade,
-          fillOpacity: 0.35 * fade,
-        });
-      } else if (circleRef.current) {
-        circleRef.current.remove();
-        circleRef.current = null;
-      }
-
-      if (dist <= radiusKm) {
+      if (dist <= ARRIVAL_RADIUS_KM) {
         timeLeftRef.current += BONUS_SECONDS;
         visitedRef.current += 1;
-        circleRef.current?.remove();
-        circleRef.current = null;
-        targetRef.current = pickTarget(
+        const nextTarget = pickTarget(
           pos,
           target,
           minPopulationRef.current,
           timeLeftRef.current,
           historyRef.current
         );
+        targetRef.current = nextTarget;
         historyRef.current = [
           ...historyRef.current,
-          targetRef.current.name,
+          nextTarget.name,
         ].slice(-HISTORY_SIZE);
-        const nextDist = distanceKm(pos, targetRef.current);
+        targetMarkerRef.current?.setLatLng([nextTarget.lat, nextTarget.lng]);
+        targetMarkerRef.current?.setIcon(targetIcon(nextTarget));
+        const nextDist = distanceKm(pos, nextTarget);
         timeLeftRef.current = Math.max(
           timeLeftRef.current,
           (nextDist / (SPEED_M_PER_S / 1000)) * TIME_MARGIN
@@ -496,6 +498,17 @@ export default function HelicopterGame() {
       zIndexOffset: 1000,
     }).addTo(map);
 
+    if (targetRef.current) {
+      targetMarkerRef.current = L.marker(
+        [targetRef.current.lat, targetRef.current.lng],
+        {
+          icon: targetIcon(targetRef.current),
+          interactive: false,
+          zIndexOffset: 500,
+        }
+      ).addTo(map);
+    }
+
     lastTsRef.current = performance.now();
     lastHintRef.current = performance.now();
     hudLastRef.current = 0;
@@ -516,22 +529,6 @@ export default function HelicopterGame() {
       ],
       { color: "#e17055", weight: 3, dashArray: "8 8", opacity: 0.9 }
     ).addTo(map);
-    L.circle([target.lat, target.lng], {
-      radius: radiusRef.current * 1000,
-      color: "#e17055",
-      weight: 2,
-      fillColor: "#fdcb6e",
-      fillOpacity: 0.5,
-    }).addTo(map);
-    L.marker([target.lat, target.lng], {
-      icon: L.divIcon({
-        className: "heli-target-label",
-        html: `<span>🎯 ${target.name}</span>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
-      }),
-      interactive: false,
-    }).addTo(map);
 
     const bounds = L.latLngBounds(
       [pos.lat, pos.lng],
@@ -544,8 +541,10 @@ export default function HelicopterGame() {
     });
   }, [phase]);
 
-  function startGame() {
-    const level = DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
+  function startGame(levelId: DifficultyId = difficulty) {
+    const level = DIFFICULTIES.find((d) => d.id === levelId) ?? DIFFICULTIES[1];
+    setDifficulty(levelId);
+    setScoreTab(levelId);
     destroyMap();
     setShowPanel(false);
     setLocation(null);
@@ -575,7 +574,6 @@ export default function HelicopterGame() {
     posRef.current = { lat: startCity.lat, lng: startCity.lng };
 
     minPopulationRef.current = level.minPopulation;
-    radiusRef.current = radius;
     timeLeftRef.current = START_SECONDS;
     elapsedRef.current = 0;
     visitedRef.current = 0;
@@ -611,23 +609,31 @@ export default function HelicopterGame() {
   function goToStart() {
     destroyMap();
     setShowPanel(false);
-    setPhase("start");
+    setHint(null);
+    setLocation(null);
+    keysRef.current.clear();
+    setPhase("menu");
   }
 
+  const levelScores = scores[difficulty];
   const lowestScore =
-    scores.length > 0 ? Math.min(...scores.map((s) => s.seconds)) : 0;
+    levelScores.length > 0
+      ? Math.min(...levelScores.map((s) => s.seconds))
+      : 0;
   const qualifies =
     finalStats.seconds > 0 &&
     finalStats.visited > 0 &&
-    (scores.length < MAX_SCORES || finalStats.seconds > lowestScore);
+    (levelScores.length < MAX_SCORES || finalStats.seconds > lowestScore);
 
   const currentLevel =
     DIFFICULTIES.find((d) => d.id === difficulty) ?? DIFFICULTIES[1];
+  const scoreTabLevel =
+    DIFFICULTIES.find((d) => d.id === scoreTab) ?? DIFFICULTIES[0];
 
   function saveScore() {
     const name = playerName.trim() || "Anoniem";
-    const next = [
-      ...scores,
+    const nextForLevel = [
+      ...levelScores,
       {
         name,
         seconds: finalStats.seconds,
@@ -637,6 +643,7 @@ export default function HelicopterGame() {
     ]
       .sort((a, b) => b.seconds - a.seconds)
       .slice(0, MAX_SCORES);
+    const next = { ...scores, [difficulty]: nextForLevel };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setScores(next);
     setSaved(true);
@@ -644,7 +651,7 @@ export default function HelicopterGame() {
 
   return (
     <main ref={pageRef} className="quiz heli-page">
-      {phase !== "start" && (
+      {(phase === "playing" || phase === "gameover") && (
         <div className="heli-hud">
           <div className="heli-hud-top">
             <div className="heli-location">
@@ -656,8 +663,8 @@ export default function HelicopterGame() {
                 : "locatie bepalen…"}
             </div>
             <div className="heli-stats">
-              {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km · ✅{" "}
-              {hud.visited} steden · 🚁 {Math.round(hud.km)} km · 🕐{" "}
+              {currentLevel.emoji} {currentLevel.label} · ✅ {hud.visited}{" "}
+              steden · 🚁 {Math.round(hud.km)} km · 🕐{" "}
               {Math.floor(hud.elapsed)}s
             </div>
             {fullscreenSupported && (
@@ -686,7 +693,7 @@ export default function HelicopterGame() {
       )}
 
       <div className="heli-container">
-        {phase !== "start" && (
+        {(phase === "playing" || phase === "gameover") && (
           <div ref={mapContainerRef} className="heli-map" />
         )}
 
@@ -711,7 +718,10 @@ export default function HelicopterGame() {
           </div>
         )}
 
-        {phase === "start" && (
+        {(phase === "menu" ||
+          phase === "levels" ||
+          phase === "help" ||
+          phase === "scores") && (
           <div className="heli-overlay start">
             <div className="heli-start-titlebar">
               <div>
@@ -725,74 +735,159 @@ export default function HelicopterGame() {
               )}
             </div>
             <div className="heli-start-content">
-              <h2>Klaar voor take-off?</h2>
-              <p>
-                Je start boven een willekeurige stad in Europa. Je krijgt een
-                bestemming te zien en moet er binnen {START_SECONDS} seconden
-                zijn. Haal je dat? Dan krijg je er {BONUS_SECONDS} seconden bij
-                — én je overgebleven tijd telt mee voor de afstand van je
-                volgende bestemming. Hoe lang houd jij het vol?
-              </p>
-              <p>
-                <strong>Besturing:</strong> pijltjestoetsen of WASD. Je ziet
-                alleen welke stad je moet zoeken; zodra je dichtbij bent
-                verschijnt de landingscirkel op de kaart.
-              </p>
-
-              <p className="heli-option-label">Stadsgrootte</p>
-              <div className="heli-levels">
-                {DIFFICULTIES.map((level) => (
+              {phase === "menu" && (
+                <div className="heli-menu">
+                  <h2>Wat wil je doen?</h2>
                   <button
-                    key={level.id}
-                    className={
-                      difficulty === level.id
-                        ? "heli-level selected"
-                        : "heli-level"
-                    }
-                    onClick={() => setDifficulty(level.id)}
+                    className="heli-menu-button"
+                    onClick={() => setPhase("levels")}
                   >
-                    <strong>
-                      {level.emoji} {level.label}
-                    </strong>
-                    <span>{level.description}</span>
+                    <strong>▶️ Start een spel</strong>
+                    <span>Kies een niveau en begin je vlucht.</span>
                   </button>
-                ))}
-              </div>
-
-              <p className="heli-option-label">Landingsstraal</p>
-              <div className="heli-radius-options">
-                {RADIUS_OPTIONS.map((r) => (
                   <button
-                    key={r}
-                    className={
-                      radius === r ? "heli-radius selected" : "heli-radius"
-                    }
-                    onClick={() => setRadius(r)}
+                    className="heli-menu-button"
+                    onClick={() => setPhase("help")}
                   >
-                    {r} km
+                    <strong>📖 Uitleg</strong>
+                    <span>Lees het doel, de regels en hoe de tijd werkt.</span>
                   </button>
-                ))}
-              </div>
-              <p className="heli-hint">
-                Kleinere straal = nauwkeuriger landen.
-              </p>
+                  <button
+                    className="heli-menu-button"
+                    onClick={() => setPhase("scores")}
+                  >
+                    <strong>🏆 Topscores</strong>
+                    <span>Bekijk de beste vluchten per niveau.</span>
+                  </button>
+                </div>
+              )}
 
-              <label className="heli-hint-toggle">
-                <input
-                  type="checkbox"
-                  checked={hintsEnabled}
-                  onChange={(e) => setHintsEnabled(e.target.checked)}
-                />
-                <span>
-                  💡 Hintpijlen aan: elke 5 seconden verschijnt een grote pijl
-                  in de richting van de bestemming.
-                </span>
-              </label>
+              {phase === "levels" && (
+                <>
+                  <button
+                    className="heli-back"
+                    onClick={() => setPhase("menu")}
+                  >
+                    ← Terug naar menu
+                  </button>
+                  <h2>Kies je niveau</h2>
+                  <p>
+                    Op makkelijke niveaus zijn de steden groter en beter
+                    herkenbaar. Op moeilijke niveaus vliegen ook kleinere
+                    steden mee.
+                  </p>
+                  <div className="heli-levels">
+                    {DIFFICULTIES.map((level) => (
+                      <button
+                        key={level.id}
+                        className="heli-level"
+                        onClick={() => startGame(level.id)}
+                      >
+                        <strong>
+                          {level.emoji} {level.label}
+                        </strong>
+                        <span>{level.description}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <label className="heli-hint-toggle">
+                    <input
+                      type="checkbox"
+                      checked={hintsEnabled}
+                      onChange={(e) => setHintsEnabled(e.target.checked)}
+                    />
+                    <span>
+                      💡 Hintpijlen aan: elke 10 seconden verschijnt een grote
+                      pijl in de richting van de bestemming.
+                    </span>
+                  </label>
+                </>
+              )}
 
-              <button className="btn primary" onClick={startGame}>
-                Start vlucht
-              </button>
-              <TopScores scores={scores} />
+              {phase === "help" && (
+                <>
+                  <button
+                    className="heli-back"
+                    onClick={() => setPhase("menu")}
+                  >
+                    ← Terug naar menu
+                  </button>
+                  <h2>Uitleg</h2>
+                  <section className="heli-help-section">
+                    <h3>🎯 Doel</h3>
+                    <p>
+                      Vlieg van stad naar stad en blijf zo lang mogelijk in de
+                      lucht. De bestemming staat met een 🎯-label op de kaart.
+                    </p>
+                  </section>
+                  <section className="heli-help-section">
+                    <h3>🕹️ Besturing</h3>
+                    <p>
+                      Gebruik de pijltjestoetsen of WASD. Zodra je binnen 10 km
+                      van de bestemmingsstad komt, is de stad bereikt en krijg
+                      je een nieuwe bestemming.
+                    </p>
+                  </section>
+                  <section className="heli-help-section">
+                    <h3>⏱️ Zo werkt de tijd</h3>
+                    <p>
+                      Je start met {START_SECONDS} seconden. Elke bereikte stad
+                      levert {BONUS_SECONDS} seconden extra op en je
+                      overgebleven tijd gaat mee naar de volgende vlucht. De
+                      volgende bestemming past bij je resterende tijd; krijg je
+                      te weinig tijd, dan wordt die aangevuld zodat de vlucht
+                      altijd haalbaar is.
+                    </p>
+                  </section>
+                  <section className="heli-help-section">
+                    <h3>🏆 Scores en hints</h3>
+                    <p>
+                      Je overlevingstijd bepaalt je topscore. Alleen vluchten
+                      met minstens één bereikte stad tellen mee. Met hintpijlen
+                      aan zie je elke 10 seconden kort de richting van je
+                      bestemming.
+                    </p>
+                  </section>
+                </>
+              )}
+
+              {phase === "scores" && (
+                <>
+                  <button
+                    className="heli-back"
+                    onClick={() => setPhase("menu")}
+                  >
+                    ← Terug naar menu
+                  </button>
+                  <h2>Topscores</h2>
+                  <p>Kies een niveau om de bijbehorende topscores te zien.</p>
+                  <div
+                    className="heli-score-tabs"
+                    role="tablist"
+                    aria-label="Topscores per niveau"
+                  >
+                    {DIFFICULTIES.map((level) => (
+                      <button
+                        key={level.id}
+                        role="tab"
+                        aria-selected={scoreTab === level.id}
+                        className={
+                          scoreTab === level.id
+                            ? "heli-score-tab selected"
+                            : "heli-score-tab"
+                        }
+                        onClick={() => setScoreTab(level.id)}
+                      >
+                        {level.emoji} {level.label}
+                      </button>
+                    ))}
+                  </div>
+                  <TopScores
+                    scores={scores[scoreTab]}
+                    title={`🏆 Topscores ${scoreTabLevel.label}`}
+                  />
+                </>
+              )}
             </div>
           </div>
         )}
@@ -809,8 +904,7 @@ export default function HelicopterGame() {
                 Je hield het {finalStats.seconds} seconden vol
               </p>
               <p className="result-text">
-                {currentLevel.emoji} {currentLevel.label} · 🎯 {radius} km ·{" "}
-                {finalStats.visited}{" "}
+                {currentLevel.emoji} {currentLevel.label} · {finalStats.visited}{" "}
                 {finalStats.visited === 1 ? "stad" : "steden"} bereikt · 🚁{" "}
                 {finalStats.km} km gevlogen
               </p>
@@ -837,14 +931,20 @@ export default function HelicopterGame() {
                 </p>
               )}
 
-              <TopScores scores={scores} />
+              <TopScores
+                scores={levelScores}
+                title={`🏆 Topscores ${currentLevel.label}`}
+              />
 
               <div className="round-options">
-                <button className="btn primary" onClick={startGame}>
+                <button
+                  className="btn primary"
+                  onClick={() => startGame(difficulty)}
+                >
                   Nog een vlucht
                 </button>
                 <button className="btn secondary" onClick={goToStart}>
-                  Kies ander niveau
+                  Naar startscherm
                 </button>
               </div>
             </div>
