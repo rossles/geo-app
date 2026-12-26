@@ -43,8 +43,8 @@ Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst doo
 
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - `components/HelicopterGame.tsx`: menu-schermen, Leaflet-kaart, spel-loop, quiz-pauze, HUD, fullscreen en score-opslag
-- `data/cities.ts`: 340 Europese plaatsen met coördinaten en inwonertal, waaronder 143 Nederlandse plaatsen voor de NL-niveaus
-- `data/quiz.ts`: 304 vaste vragen over voetbal, monumenten, boeken, bekende personen, muziek, jubilea, rivieren, parken, geschiedenis, dranken en lekkernijen
+- `data/cities.ts`: 390 Europese plaatsen met coördinaten en inwonertal, waaronder 143 Nederlandse plaatsen voor de NL-niveaus
+- `data/quiz.ts`: 375 vaste vragen over voetbal, monumenten, boeken, bekende personen, muziek, jubilea, rivieren, parken, geschiedenis, dranken en lekkernijen
 - `lib/levels.ts`: gedeelde selectie van startplaatsen, bestemmingen en quizlabels per niveau, inclusief bevolkings- en landfilter en de grens op 40° oosterlengte
 - `lib/quiz.ts`: categorierotatie tussen beschikbare vragen, geschudde antwoorden en oplopend gesorteerde inwonersvragen met afleiders uit nabijgelegen steden; NL-niveaus hebben eigen inwonersranges
 - `lib/geo.ts`: haversine-afstandsberekening
@@ -54,12 +54,14 @@ Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst doo
 ## Data en definities
 
 - De oorspronkelijke Europese selectie is handmatig samengesteld en niet volledig.
+- Voor de jongste Europese uitbreiding zijn 50 gericht geselecteerde steden toegevoegd: 8 met 500.000+ inwoners, 18 met 250.000–499.999 en 24 met 100.000–249.999. Coördinaten komen uit [GeoNames](https://www.geonames.org/) (CC BY 4.0); waar recentere gemeentelijke of encyclopedische cijfers beschikbaar waren, zijn die voor het inwonertal gebruikt. Luxemburg gebruikt bijvoorbeeld het officiële gemeentelijke cijfer van 137.696. De inwonertallen zijn momentopnames en gemeentelijke en stedelijke definities kunnen verschillen. Dit blijft een gerichte spelselectie, geen volledige Europese lijst. Bergen (Noorwegen) is expliciet zo genoemd om verwarring met Bergen in Nederland te voorkomen.
+- Alle 50 nieuwe plaatsen hebben minstens één vaste vraag; er zijn 71 vragen toegevoegd. De feiten zijn gecontroleerd met officiële toeristische bronnen, Unesco en encyclopedische pagina's.
 - Voor deze NL-aanvulling zijn 63 plaatsgerichte records uit [GeoNames](https://www.geonames.org/) gebruikt (CC BY 4.0), met minstens 25.000 inwoners. Wijken (`PPLX`), dubbele aliassen en reeds vertegenwoordigde combinaties zoals Sittard-Geleen zijn overgeslagen.
-- Bestaande records zijn niet opnieuw gevalidateerd. De NL-lijst is daarom een ruimere spelselectie, geen volledige of uniforme officiële CBS-woonplaatsenlijst.
+- De oudere records zijn niet opnieuw gevalidateerd. De NL-lijst is daarom een ruimere spelselectie, geen volledige of uniforme officiële CBS-woonplaatsenlijst.
 - Voor de muziekvragen zijn gevestigde acts geselecteerd die in de [NPO Radio 2 Top 2000](https://www.nporadio2.nl/top2000) voorkomen. Jubileumvragen gebruiken gedocumenteerde vieringen, waaronder [Utrecht 900 jaar](https://www.utrecht.nl/nieuws/nieuwsbericht-gemeente-utrecht/900-jaar-stadsrechten-groot-feest-met-alle-utrechters), [Amsterdam 750 jaar](https://www.iamsterdam.com/ontdek/amsterdam-750-jaar) en [Amersfoort 750 jaar](https://www.rtvutrecht.nl/nieuws/211678/amersfoort-viert-750-jaar-stadsrechten).
-- Er zijn 100 riviervragen in 100 steden. Bestaande riviervragen zijn behouden; de uitbreiding gebruikt alleen echte, benoemde rivieren en rivierarmen. Kleine stadswaterlopen en beekjes, zoals Akerselva, Huveaune en Ljubljanica, zijn niet toegevoegd. Stadskleuren zijn niet toegevoegd.
-- Parkvragen gebruiken bekende parken en groene gebieden in de genoemde stad. De 92 geschiedenisvragen zijn verspreid over 70 steden in Nederland en andere Europese landen; 22 steden hebben twee geschiedenisvragen. De vragen gebruiken gedocumenteerde gebeurtenissen, waaronder de [moord op Willem van Oranje in Delft](https://www.nationalgeographic.nl/geschiedenis-archeologie/a45904371/balthasar-gerards), de [executie van Johan van Oldenbarnevelt](https://historiek.net/executie-van-johan-van-oldenbarnevelt-1619/42652/) en de [capitulatiebesprekingen in Wageningen](https://nl.wikipedia.org/wiki/Capitulatiebespreking_in_Wageningen).
-- Er zijn 8 drankvragen en 16 lekkernijvragen. Lekkernijantwoorden mogen de plaatsnaam of een duidelijke afleiding daarvan niet bevatten; daarom is bijvoorbeeld Bossche bollen bij Den Bosch niet opgenomen.
+- Er zijn 121 riviervragen in 121 steden verspreid over 29 landen. De uitbreidingen gebruiken echte, benoemde rivieren en rivierarmen. Kleine stadswaterlopen en beekjes, zoals Akerselva, Huveaune en Ljubljanica, zijn niet toegevoegd. Stadskleuren zijn niet toegevoegd.
+- Er zijn 21 parkvragen in 21 steden verspreid over 13 landen. De 103 geschiedenisvragen zijn verspreid over 81 steden in 30 landen; 22 steden hebben twee geschiedenisvragen. De vragen gebruiken gedocumenteerde gebeurtenissen, waaronder de [moord op Willem van Oranje in Delft](https://www.nationalgeographic.nl/geschiedenis-archeologie/a45904371/balthasar-gerards), de [executie van Johan van Oldenbarnevelt](https://historiek.net/executie-van-johan-van-oldenbarnevelt-1619/42652/) en de [capitulatiebesprekingen in Wageningen](https://nl.wikipedia.org/wiki/Capitulatiebespreking_in_Wageningen).
+- Er zijn 10 drankvragen en 16 lekkernijvragen. Lekkernijantwoorden mogen de plaatsnaam of een duidelijke afleiding daarvan niet bevatten; daarom is bijvoorbeeld Bossche bollen bij Den Bosch niet opgenomen.
 
 ## Instelbare constanten
 
