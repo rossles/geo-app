@@ -5,12 +5,25 @@ import { distanceKm } from "./geo";
 
 export type { QuizQuestion } from "../data/quiz";
 
-const POPULATION_RANGES = [
-  "minder dan 100.000",
-  "100.000 tot 250.000",
-  "250.000 tot 500.000",
-  "500.000 tot 1 miljoen",
-  "meer dan 1 miljoen",
+type PopulationRange = {
+  label: string;
+  min: number;
+  max?: number;
+};
+
+const POPULATION_RANGES: PopulationRange[] = [
+  { label: "minder dan 100.000", min: 0, max: 100_000 },
+  { label: "100.000 tot 250.000", min: 100_000, max: 250_000 },
+  { label: "250.000 tot 500.000", min: 250_000, max: 500_000 },
+  { label: "500.000 tot 1 miljoen", min: 500_000, max: 1_000_000 },
+  { label: "meer dan 1 miljoen", min: 1_000_000 },
+];
+
+const NL_POPULATION_RANGES: PopulationRange[] = [
+  { label: "25.000 tot 50.000", min: 25_000, max: 50_000 },
+  { label: "50.000 tot 100.000", min: 50_000, max: 100_000 },
+  { label: "100.000 tot 250.000", min: 100_000, max: 250_000 },
+  { label: "250.000+", min: 250_000 },
 ];
 
 const CATEGORY_ORDER = [
@@ -18,17 +31,19 @@ const CATEGORY_ORDER = [
   "Monument",
   "Bekende persoon",
   "Boek",
-  "Land",
   "Geografie",
   "Inwoners",
 ];
 
-function populationRangeIndex(population: number) {
-  if (population < 100_000) return 0;
-  if (population < 250_000) return 1;
-  if (population < 500_000) return 2;
-  if (population < 1_000_000) return 3;
-  return 4;
+function populationRangeIndex(
+  population: number,
+  ranges: PopulationRange[]
+) {
+  return ranges.findIndex(
+    (range) =>
+      population >= range.min &&
+      (range.max === undefined || population < range.max)
+  );
 }
 
 function shuffle<T>(items: T[]) {
@@ -40,19 +55,26 @@ function shuffle<T>(items: T[]) {
   return result;
 }
 
-function populationQuestion(city: City): QuizQuestion {
-  const correctRange = populationRangeIndex(city.population);
+function populationQuestion(
+  city: City,
+  ranges: PopulationRange[]
+): QuizQuestion {
+  const correctRange = populationRangeIndex(city.population, ranges);
   const nearbyRanges = cities
     .filter((other) => other.name !== city.name && other.lng <= 40)
     .map((other) => ({
-      range: populationRangeIndex(other.population),
+      range: populationRangeIndex(other.population, ranges),
       distance: distanceKm(city, other),
     }))
+    .filter((item) => item.range >= 0)
     .sort((a, b) => a.distance - b.distance)
     .map((item) => item.range);
   const distractorRanges: number[] = [];
 
-  for (const range of [...nearbyRanges, 0, 1, 2, 3, 4]) {
+  for (const range of [
+    ...nearbyRanges,
+    ...ranges.map((_, index) => index),
+  ]) {
     if (
       range !== correctRange &&
       !distractorRanges.includes(range) &&
@@ -67,38 +89,7 @@ function populationQuestion(city: City): QuizQuestion {
     city: city.name,
     category: "Inwoners",
     question: `Welke inwonersrange past bij ${city.name}?`,
-    answers: rangeIndices.map((index) => POPULATION_RANGES[index]),
-    correctIndex: 0,
-  };
-}
-
-function countryQuestion(city: City): QuizQuestion {
-  const otherCountries = [...new Set(cities.map((item) => item.country))].filter(
-    (country) => country !== city.country
-  );
-  const nearbyCountries = cities
-    .filter((other) => other.country !== city.country)
-    .map((other) => ({
-      country: other.country,
-      distance: distanceKm(city, other),
-    }))
-    .sort((a, b) => a.distance - b.distance);
-  const distractors: string[] = [];
-
-  for (const country of [
-    ...nearbyCountries.map((item) => item.country),
-    ...otherCountries,
-  ]) {
-    if (!distractors.includes(country) && distractors.length < 3) {
-      distractors.push(country);
-    }
-  }
-
-  return {
-    city: city.name,
-    category: "Land",
-    question: `In welk land ligt ${city.name}?`,
-    answers: [city.country, ...distractors],
+    answers: rangeIndices.map((index) => ranges[index].label),
     correctIndex: 0,
   };
 }
@@ -124,13 +115,19 @@ function nearbyCityQuestion(city: City): QuizQuestion {
 
 export function getQuizQuestion(
   city: City,
-  previousCategory?: string | null
+  previousCategory?: string | null,
+  populationRangeMode: "standard" | "nl" = "standard"
 ): QuizQuestion {
+  const ranges =
+    populationRangeMode === "nl" &&
+    populationRangeIndex(city.population, NL_POPULATION_RANGES) >= 0
+      ? NL_POPULATION_RANGES
+      : POPULATION_RANGES;
+  const rangeLabels = ranges.map((range) => range.label);
   const pool = [
     ...curatedQuestions.filter((question) => question.city === city.name),
-    countryQuestion(city),
     nearbyCityQuestion(city),
-    populationQuestion(city),
+    populationQuestion(city, ranges),
   ];
   const availableCategories = [...new Set(pool.map((question) => question.category))];
   const previousIndex = previousCategory
@@ -159,7 +156,7 @@ export function getQuizQuestion(
   const answers =
     selected.category === "Inwoners"
       ? [...selected.answers].sort(
-          (a, b) => POPULATION_RANGES.indexOf(a) - POPULATION_RANGES.indexOf(b)
+          (a, b) => rangeLabels.indexOf(a) - rangeLabels.indexOf(b)
         )
       : shuffle(selected.answers);
 

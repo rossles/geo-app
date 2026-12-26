@@ -418,6 +418,7 @@ export default function HelicopterGame() {
     for (const city of cities) {
       if (
         city.lng > MAX_LNG ||
+        (countryRef.current !== null && city.country !== countryRef.current) ||
         city.name === targetName ||
         city.name === previousDestinationName ||
         answeredQuizCitiesRef.current.has(city.name) ||
@@ -579,7 +580,11 @@ export default function HelicopterGame() {
 
   function openQuiz(city: City) {
     if (activeQuizRef.current) return;
-    const question = getQuizQuestion(city, lastQuizCategoryRef.current);
+    const question = getQuizQuestion(
+      city,
+      lastQuizCategoryRef.current,
+      countryRef.current === "Nederland" ? "nl" : "standard"
+    );
     lastQuizCategoryRef.current = question.category;
     const next: ActiveQuiz = {
       city,
@@ -706,7 +711,7 @@ export default function HelicopterGame() {
       targetMarkerRef.current?.setLatLng([nextTarget.lat, nextTarget.lng]);
       targetMarkerRef.current?.setIcon(targetIcon(nextTarget));
       const nextDist = distanceKm(pos, nextTarget);
-      timeLeftRef.current = legTimeSeconds(
+      timeLeftRef.current += legTimeSeconds(
         nextDist,
         speedMPerSRef.current,
         timeMarginRef.current
@@ -1259,10 +1264,12 @@ export default function HelicopterGame() {
                     <p>
                       De tijd voor elk vluchtbeen wordt berekend uit de afstand
                       tot de bestemming: afstand gedeeld door de snelheid van
-                      je niveau, maal de tijdmarge. Voor het bereiken van een
-                      bestemming is er geen vaste bonus meer. Op makkelijk
-                      vliegt de helikopter sneller en is de tijdmarge krapper.
-                      Een goed quizantwoord levert wél 10 seconden extra op.
+                      je niveau, maal de tijdmarge. Bij aankomst blijft je
+                      resterende tijd behouden en komt de tijd voor het nieuwe
+                      been daar bovenop. Zo verlies je opgebouwde quiztijd niet.
+                      Op makkelijk vliegt de helikopter sneller en is de
+                      tijdmarge krapper. Een goed quizantwoord levert wél 10
+                      seconden extra op.
                     </p>
                     <p>
                       Bij de niveaukeuze stel je de marge per bestemming in:
@@ -1294,9 +1301,15 @@ export default function HelicopterGame() {
                     </p>
                     <p>
                       De categorie wisselt bij elke nieuwe vraag tussen voetbal,
-                      monumenten, bekende personen, boeken, land, geografie en
+                      monumenten, bekende personen, boeken, geografie en
                       inwoners. Bij inwonersvragen staan de antwoordranges van
                       klein naar groot.
+                    </p>
+                    <p>
+                      Op de NL-niveaus verschijnen quizlabels alleen bij
+                      Nederlandse plaatsen. Daar gebruiken inwonersvragen de
+                      ranges 25.000–50.000, 50.000–100.000, 100.000–250.000 en
+                      250.000+.
                     </p>
                     <p>
                       Een beantwoorde plaats krijgt voor de rest van het spel geen
