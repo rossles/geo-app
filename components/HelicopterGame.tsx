@@ -319,7 +319,7 @@ export default function HelicopterGame() {
   const [showPanel, setShowPanel] = useState(false);
   const [location, setLocation] = useState<LocationInfo | null>(null);
   const [hintsEnabled, setHintsEnabled] = useState(true);
-  const [quizEnabled, setQuizEnabled] = useState(true);
+  const [quizEnabled, setQuizEnabled] = useState(false);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
   const [hint, setHint] = useState<{ id: number; bearing: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -347,7 +347,8 @@ export default function HelicopterGame() {
   const distanceFlownRef = useRef(0);
   const historyRef = useRef<string[]>([]);
   const hintsEnabledRef = useRef(true);
-  const quizEnabledRef = useRef(true);
+  const quizEnabledRef = useRef(false);
+  const previousDestinationRef = useRef<string | null>(null);
   const nextHintAtRef = useRef(0);
   const keysRef = useRef<Set<string>>(new Set());
   const frameRef = useRef(0);
@@ -370,10 +371,12 @@ export default function HelicopterGame() {
 
     const bounds = map.getBounds().pad(0.5);
     const targetName = targetRef.current?.name;
+    const previousDestinationName = previousDestinationRef.current;
     for (const city of cities) {
       if (
         city.lng > MAX_LNG ||
         city.name === targetName ||
+        city.name === previousDestinationName ||
         answeredQuizCitiesRef.current.has(city.name) ||
         !bounds.contains([city.lat, city.lng])
       ) {
@@ -538,7 +541,6 @@ export default function HelicopterGame() {
       question: getQuizQuestion(city),
       selected: null,
     };
-    answeredQuizCitiesRef.current.add(city.name);
     activeQuizRef.current = next;
     setActiveQuiz(next);
     quizOpenedAtRef.current = performance.now();
@@ -550,6 +552,7 @@ export default function HelicopterGame() {
   function answerQuiz(index: number) {
     const current = activeQuizRef.current;
     if (!current || current.selected !== null) return;
+    answeredQuizCitiesRef.current.add(current.city.name);
     const next = { ...current, selected: index };
     activeQuizRef.current = next;
     setActiveQuiz(next);
@@ -648,6 +651,7 @@ export default function HelicopterGame() {
         timeLeftRef.current,
         historyRef.current
       );
+      previousDestinationRef.current = target.name;
       targetRef.current = nextTarget;
       historyRef.current = [
         ...historyRef.current,
@@ -812,6 +816,7 @@ export default function HelicopterGame() {
     setActiveQuiz(null);
     activeQuizRef.current = null;
     answeredQuizCitiesRef.current.clear();
+    previousDestinationRef.current = null;
     keysRef.current.clear();
 
     const pool = cities.filter(
@@ -884,6 +889,7 @@ export default function HelicopterGame() {
     setActiveQuiz(null);
     activeQuizRef.current = null;
     answeredQuizCitiesRef.current.clear();
+    previousDestinationRef.current = null;
     keysRef.current.clear();
     setPhase("menu");
   }
@@ -1139,8 +1145,8 @@ export default function HelicopterGame() {
                       onChange={(e) => setQuizEnabled(e.target.checked)}
                     />
                     <span>
-                      ❓ Quizvragen aan: vlieg over een klein ❓-label voor een
-                      vraag. Goed is +10 seconden, fout is gewoon verder.
+                      ❓ Quizvragen aanzetten: vlieg over een klein ❓-label voor
+                      een vraag. Goed is +10 seconden, fout is gewoon verder.
                     </span>
                   </label>
                 </>
@@ -1193,11 +1199,19 @@ export default function HelicopterGame() {
                   <section className="heli-help-section">
                     <h3>❓ Quizvragen</h3>
                     <p>
-                      Onderweg zie je kleine ❓-labels bij andere steden. Als je
-                      zo’n label raakt, pauzeert de tijd en krijg je vier
-                      antwoorden. Klik erop of gebruik de toetsen 1–4. Een goed
+                      De quiz staat standaard uit en zet je apart aan bij de
+                      niveaukeuze. Onderweg zie je dan kleine ❓-labels bij andere
+                      steden. Als je zo’n label raakt, pauzeert de tijd en krijg
+                      je vier antwoorden via muis of toetsen 1–4. Een goed
                       antwoord levert 10 seconden extra op; bij een fout antwoord
                       ga je gewoon verder.
+                    </p>
+                    <p>
+                      Een beantwoorde plaats krijgt voor de rest van het spel geen
+                      nieuwe quiz, maar kan nog wel bestemming worden. Wordt een
+                      plaats met een open quiz bestemming, dan verdwijnt het label
+                      tijdelijk. Pas nadat de volgende bestemming is bereikt,
+                      verschijnt de quiz van de eerste plaats weer.
                     </p>
                   </section>
                 </>
