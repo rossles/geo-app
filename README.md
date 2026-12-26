@@ -44,7 +44,7 @@ Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst doo
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - `components/HelicopterGame.tsx`: menu-schermen, Leaflet-kaart, spel-loop, quiz-pauze, HUD, fullscreen en score-opslag
 - `data/cities.ts`: 340 Europese plaatsen met coördinaten en inwonertal, waaronder 143 Nederlandse plaatsen voor de NL-niveaus
-- `data/quiz.ts`: 122 vaste vragen over voetbal, monumenten, boeken, bekende personen, muziek, jubilea, rivieren, parken en geschiedenis
+- `data/quiz.ts`: 179 vaste vragen over voetbal, monumenten, boeken, bekende personen, muziek, jubilea, rivieren, parken en geschiedenis
 - `lib/quiz.ts`: categorierotatie tussen beschikbare vragen, geschudde antwoorden en oplopend gesorteerde inwonersvragen met afleiders uit nabijgelegen steden; NL-niveaus hebben eigen inwonersranges
 - `lib/geo.ts`: haversine-afstandsberekening
 - Kaarttegels en reverse geocoding via OpenStreetMap/Nominatim (met throttling: max 1 verzoek per 5 s en alleen na 10 km verplaatsing)
@@ -57,7 +57,7 @@ Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst doo
 - Bestaande records zijn niet opnieuw gevalidateerd. De NL-lijst is daarom een ruimere spelselectie, geen volledige of uniforme officiële CBS-woonplaatsenlijst.
 - Voor de muziekvragen zijn gevestigde acts geselecteerd die in de [NPO Radio 2 Top 2000](https://www.nporadio2.nl/top2000) voorkomen. Jubileumvragen gebruiken gedocumenteerde vieringen, waaronder [Utrecht 900 jaar](https://www.utrecht.nl/nieuws/nieuwsbericht-gemeente-utrecht/900-jaar-stadsrechten-groot-feest-met-alle-utrechters), [Amsterdam 750 jaar](https://www.iamsterdam.com/ontdek/amsterdam-750-jaar) en [Amersfoort 750 jaar](https://www.rtvutrecht.nl/nieuws/211678/amersfoort-viert-750-jaar-stadsrechten).
 - Riviervragen zijn alleen toegevoegd voor plaatsen met een bekende, eenduidige rivier in de antwoordopties. Stadskleuren zijn niet toegevoegd.
-- Parkvragen gebruiken bekende parken en groene gebieden in de genoemde stad. Geschiedenisvragen gebruiken gedocumenteerde gebeurtenissen, waaronder de [moord op Willem van Oranje in Delft](https://www.nationalgeographic.nl/geschiedenis-archeologie/a45904371/balthasar-gerards) en de [executie van Johan van Oldenbarnevelt](https://historiek.net/executie-van-johan-van-oldenbarnevelt-1619/42652/).
+- Parkvragen gebruiken bekende parken en groene gebieden in de genoemde stad. De 70 geschiedenisvragen zijn verspreid over 70 steden in Nederland en andere Europese landen en gebruiken gedocumenteerde gebeurtenissen, waaronder de [moord op Willem van Oranje in Delft](https://www.nationalgeographic.nl/geschiedenis-archeologie/a45904371/balthasar-gerards), de [executie van Johan van Oldenbarnevelt](https://historiek.net/executie-van-johan-van-oldenbarnevelt-1619/42652/) en de [capitulatiebesprekingen in Wageningen](https://nl.wikipedia.org/wiki/Capitulatiebespreking_in_Wageningen).
 
 ## Instelbare constanten
 
