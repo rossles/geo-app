@@ -29,8 +29,7 @@ const NL_POPULATION_RANGES: PopulationRange[] = [
 const CATEGORY_ORDER = [
   "Voetbal",
   "Monument",
-  "Bekende persoon",
-  "Filosofie",
+  "Historische figuren",
   "Boek",
   "Muziek",
   "Jubileum",
