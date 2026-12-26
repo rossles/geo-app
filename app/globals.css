@@ -330,14 +330,20 @@ body {
   line-height: 1.5;
 }
 
+.heli-help-section p + p {
+  margin-top: 8px;
+}
+
 .heli-score-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 16px 0;
 }
 
 .heli-score-tab {
-  flex: 1;
+  flex: 1 1 30%;
+  min-width: 100px;
   padding: 10px 6px;
   border: 1px solid #dfe4ea;
   border-radius: 10px;
@@ -354,6 +360,57 @@ body {
 }
 
 .heli-score-tab.selected {
+  border-color: #a29bfe;
+  background: #efedff;
+}
+
+.heli-margin-picker {
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+}
+
+.heli-margin-picker legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.heli-margin-picker p {
+  margin: 6px 0 10px;
+  color: #4f5d75;
+  font-size: 0.9rem;
+}
+
+.heli-margin-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heli-margin-option {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1px solid #dfe4ea;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #2d3142;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.heli-margin-option span {
+  color: #4f5d75;
+  font-size: 0.8rem;
+}
+
+.heli-margin-option:hover {
+  background: #ffffff;
+}
+
+.heli-margin-option.selected {
   border-color: #a29bfe;
   background: #efedff;
 }

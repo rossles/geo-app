@@ -29,12 +29,21 @@ const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
 ];
 const MAX_LNG = 40;
 
+const TIME_MARGIN_OPTIONS = [
+  { id: "standard", label: "Kort", detail: "huidige marge", factor: 1 },
+  { id: "roomy", label: "Ruim", detail: "+15%", factor: 1.15 },
+  { id: "extra", label: "Extra ruim", detail: "+30%", factor: 1.3 },
+] as const;
+
+type TimeMarginOptionId = (typeof TIME_MARGIN_OPTIONS)[number]["id"];
+
 const DIFFICULTIES = [
   {
     id: "easy",
     emoji: "🌱",
     label: "Makkelijk",
     minPopulation: 500_000,
+    country: null,
     speedMPerS: 12_000,
     timeMargin: 1.25,
     description:
@@ -45,6 +54,7 @@ const DIFFICULTIES = [
     emoji: "🌿",
     label: "Gemiddeld",
     minPopulation: 250_000,
+    country: null,
     speedMPerS: 10_000,
     timeMargin: 1.35,
     description: "Steden van 250.000+ inwoners.",
@@ -54,9 +64,30 @@ const DIFFICULTIES = [
     emoji: "🔥",
     label: "Moeilijk",
     minPopulation: 100_000,
+    country: null,
     speedMPerS: 10_000,
     timeMargin: 1.35,
     description: "Ook kleinere steden (100.000+): lastiger te vinden op de kaart.",
+  },
+  {
+    id: "nl50",
+    emoji: "🇳🇱",
+    label: "NL 50.000+",
+    minPopulation: 50_000,
+    country: "Nederland",
+    speedMPerS: 10_000,
+    timeMargin: 1.35,
+    description: "Alleen Nederlandse plaatsen vanaf 50.000 inwoners.",
+  },
+  {
+    id: "nl25",
+    emoji: "🇳🇱",
+    label: "NL 25.000+",
+    minPopulation: 25_000,
+    country: "Nederland",
+    speedMPerS: 10_000,
+    timeMargin: 1.35,
+    description: "Alleen Nederlandse plaatsen vanaf 25.000 inwoners.",
   },
 ] as const;
 
@@ -84,7 +115,10 @@ type ActiveQuiz = {
 type QuizMarker = { city: City; marker: L.Marker };
 
 function emptyScores(): ScoreBook {
-  return { easy: [], medium: [], hard: [] };
+  return DIFFICULTIES.reduce((scores, level) => {
+    scores[level.id] = [];
+    return scores;
+  }, {} as ScoreBook);
 }
 
 function normalizeScores(value: unknown): Score[] {
@@ -102,11 +136,11 @@ function loadScores(): ScoreBook {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyScores();
     const parsed = JSON.parse(raw) as Partial<Record<DifficultyId, unknown>>;
-    return {
-      easy: normalizeScores(parsed.easy),
-      medium: normalizeScores(parsed.medium),
-      hard: normalizeScores(parsed.hard),
-    };
+    const scores = emptyScores();
+    for (const level of DIFFICULTIES) {
+      scores[level.id] = normalizeScores(parsed[level.id]);
+    }
+    return scores;
   } catch {
     return emptyScores();
   }
@@ -210,6 +244,7 @@ function pickTarget(
   from: LatLng,
   current: City | null,
   minPopulation: number,
+  country: string | null,
   speedMPerS: number,
   timeLeft: number,
   recent: string[]
@@ -218,12 +253,16 @@ function pickTarget(
     (c) =>
       c.population >= minPopulation &&
       c.lng <= MAX_LNG &&
+      (country === null || c.country === country) &&
       !recent.includes(c.name) &&
       (!current || c.name !== current.name)
   );
   if (pool.length === 0) {
     pool = cities.filter(
-      (c) => c.population >= minPopulation && c.lng <= MAX_LNG
+      (c) =>
+        c.population >= minPopulation &&
+        c.lng <= MAX_LNG &&
+        (country === null || c.country === country)
     );
   }
   const reachableKm = (speedMPerS / 1000) * timeLeft * REACHABLE_FACTOR;
@@ -304,6 +343,8 @@ function isTouchingLabel(
 export default function HelicopterGame() {
   const [phase, setPhase] = useState<Phase>("menu");
   const [difficulty, setDifficulty] = useState<DifficultyId>("medium");
+  const [timeMarginOption, setTimeMarginOption] =
+    useState<TimeMarginOptionId>("standard");
   const [scoreTab, setScoreTab] = useState<DifficultyId>("easy");
   const [hud, setHud] = useState<Hud>({
     timeLeft: TARGET_SELECTION_SECONDS,
@@ -336,9 +377,11 @@ export default function HelicopterGame() {
   const answeredQuizCitiesRef = useRef<Set<string>>(new Set());
   const lastQuizLabelUpdateRef = useRef(0);
   const quizOpenedAtRef = useRef(0);
+  const lastQuizCategoryRef = useRef<string | null>(null);
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
   const targetRef = useRef<City | null>(null);
   const minPopulationRef = useRef(250_000);
+  const countryRef = useRef<string | null>(null);
   const speedMPerSRef = useRef(10_000);
   const timeMarginRef = useRef(1.35);
   const timeLeftRef = useRef(TARGET_SELECTION_SECONDS);
@@ -536,9 +579,11 @@ export default function HelicopterGame() {
 
   function openQuiz(city: City) {
     if (activeQuizRef.current) return;
+    const question = getQuizQuestion(city, lastQuizCategoryRef.current);
+    lastQuizCategoryRef.current = question.category;
     const next: ActiveQuiz = {
       city,
-      question: getQuizQuestion(city),
+      question,
       selected: null,
     };
     activeQuizRef.current = next;
@@ -647,6 +692,7 @@ export default function HelicopterGame() {
         pos,
         target,
         minPopulationRef.current,
+        countryRef.current,
         speedMPerSRef.current,
         timeLeftRef.current,
         historyRef.current
@@ -817,10 +863,14 @@ export default function HelicopterGame() {
     activeQuizRef.current = null;
     answeredQuizCitiesRef.current.clear();
     previousDestinationRef.current = null;
+    lastQuizCategoryRef.current = null;
     keysRef.current.clear();
 
     const pool = cities.filter(
-      (c) => c.population >= level.minPopulation && c.lng <= MAX_LNG
+      (c) =>
+        c.population >= level.minPopulation &&
+        c.lng <= MAX_LNG &&
+        (level.country === null || c.country === level.country)
     );
     const reachableKm =
       (level.speedMPerS / 1000) *
@@ -845,8 +895,12 @@ export default function HelicopterGame() {
     answeredQuizCitiesRef.current.add(startCity.name);
 
     minPopulationRef.current = level.minPopulation;
+    countryRef.current = level.country;
     speedMPerSRef.current = level.speedMPerS;
-    timeMarginRef.current = level.timeMargin;
+    const marginFactor =
+      TIME_MARGIN_OPTIONS.find((option) => option.id === timeMarginOption)
+        ?.factor ?? 1;
+    timeMarginRef.current = level.timeMargin * marginFactor;
     timeLeftRef.current = TARGET_SELECTION_SECONDS;
     elapsedRef.current = 0;
     visitedRef.current = 0;
@@ -856,6 +910,7 @@ export default function HelicopterGame() {
       posRef.current,
       startCity,
       level.minPopulation,
+      level.country,
       level.speedMPerS,
       TARGET_SELECTION_SECONDS,
       historyRef.current
@@ -866,7 +921,7 @@ export default function HelicopterGame() {
     timeLeftRef.current = legTimeSeconds(
       startDist,
       level.speedMPerS,
-      level.timeMargin
+      timeMarginRef.current
     );
     setSaved(false);
     setPlayerName("");
@@ -890,6 +945,7 @@ export default function HelicopterGame() {
     activeQuizRef.current = null;
     answeredQuizCitiesRef.current.clear();
     previousDestinationRef.current = null;
+    lastQuizCategoryRef.current = null;
     keysRef.current.clear();
     setPhase("menu");
   }
@@ -1109,9 +1165,31 @@ export default function HelicopterGame() {
                   <h2>Kies je niveau</h2>
                   <p>
                     Op makkelijke niveaus zijn de steden groter en beter
-                    herkenbaar. Op moeilijke niveaus vliegen ook kleinere
-                    steden mee.
+                    herkenbaar. Op moeilijke niveaus vliegen ook kleinere steden
+                    mee.
                   </p>
+                  <fieldset className="heli-margin-picker">
+                    <legend>Marge per bestemming</legend>
+                    <p>Kies een marge en klik daarna op een niveau om te starten.</p>
+                    <div className="heli-margin-options">
+                      {TIME_MARGIN_OPTIONS.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          className={
+                            timeMarginOption === option.id
+                              ? "heli-margin-option selected"
+                              : "heli-margin-option"
+                          }
+                          aria-pressed={timeMarginOption === option.id}
+                          onClick={() => setTimeMarginOption(option.id)}
+                        >
+                          <strong>{option.label}</strong>
+                          <span>{option.detail}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
                   <div className="heli-levels">
                     {DIFFICULTIES.map((level) => (
                       <button
@@ -1186,6 +1264,14 @@ export default function HelicopterGame() {
                       vliegt de helikopter sneller en is de tijdmarge krapper.
                       Een goed quizantwoord levert wél 10 seconden extra op.
                     </p>
+                    <p>
+                      Bij de niveaukeuze stel je de marge per bestemming in:
+                      Kort gebruikt de huidige marge, Ruim geeft 15% extra en
+                      Extra ruim 30% extra. Deze factor geldt voor elk been,
+                      ook voor het eerste. Er zijn vijf niveaus: drie voor
+                      Europa en twee Nederlandse niveaus met bestemmingen vanaf
+                      50.000 respectievelijk 25.000 inwoners.
+                    </p>
                   </section>
                   <section className="heli-help-section">
                     <h3>🏆 Scores en hints</h3>
@@ -1205,6 +1291,12 @@ export default function HelicopterGame() {
                       je vier antwoorden via muis of toetsen 1–4. Een goed
                       antwoord levert 10 seconden extra op; bij een fout antwoord
                       ga je gewoon verder.
+                    </p>
+                    <p>
+                      De categorie wisselt bij elke nieuwe vraag tussen voetbal,
+                      monumenten, bekende personen, boeken, land, geografie en
+                      inwoners. Bij inwonersvragen staan de antwoordranges van
+                      klein naar groot.
                     </p>
                     <p>
                       Een beantwoorde plaats krijgt voor de rest van het spel geen

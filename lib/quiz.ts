@@ -13,6 +13,16 @@ const POPULATION_RANGES = [
   "meer dan 1 miljoen",
 ];
 
+const CATEGORY_ORDER = [
+  "Voetbal",
+  "Monument",
+  "Bekende persoon",
+  "Boek",
+  "Land",
+  "Geografie",
+  "Inwoners",
+];
+
 function populationRangeIndex(population: number) {
   if (population < 100_000) return 0;
   if (population < 250_000) return 1;
@@ -62,12 +72,97 @@ function populationQuestion(city: City): QuizQuestion {
   };
 }
 
-export function getQuizQuestion(city: City): QuizQuestion {
-  const curated = curatedQuestions.filter((question) => question.city === city.name);
-  const pool = [...curated, populationQuestion(city)];
-  const selected = pool[Math.floor(Math.random() * pool.length)];
+function countryQuestion(city: City): QuizQuestion {
+  const otherCountries = [...new Set(cities.map((item) => item.country))].filter(
+    (country) => country !== city.country
+  );
+  const nearbyCountries = cities
+    .filter((other) => other.country !== city.country)
+    .map((other) => ({
+      country: other.country,
+      distance: distanceKm(city, other),
+    }))
+    .sort((a, b) => a.distance - b.distance);
+  const distractors: string[] = [];
+
+  for (const country of [
+    ...nearbyCountries.map((item) => item.country),
+    ...otherCountries,
+  ]) {
+    if (!distractors.includes(country) && distractors.length < 3) {
+      distractors.push(country);
+    }
+  }
+
+  return {
+    city: city.name,
+    category: "Land",
+    question: `In welk land ligt ${city.name}?`,
+    answers: [city.country, ...distractors],
+    correctIndex: 0,
+  };
+}
+
+function nearbyCityQuestion(city: City): QuizQuestion {
+  const nearby = cities
+    .filter((other) => other.name !== city.name)
+    .map((other) => ({
+      name: other.name,
+      distance: distanceKm(city, other),
+    }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 4);
+
+  return {
+    city: city.name,
+    category: "Geografie",
+    question: `Welke van deze plaatsen ligt het dichtst bij ${city.name}?`,
+    answers: nearby.map((item) => item.name),
+    correctIndex: 0,
+  };
+}
+
+export function getQuizQuestion(
+  city: City,
+  previousCategory?: string | null
+): QuizQuestion {
+  const pool = [
+    ...curatedQuestions.filter((question) => question.city === city.name),
+    countryQuestion(city),
+    nearbyCityQuestion(city),
+    populationQuestion(city),
+  ];
+  const availableCategories = [...new Set(pool.map((question) => question.category))];
+  const previousIndex = previousCategory
+    ? CATEGORY_ORDER.indexOf(previousCategory)
+    : -1;
+  let selectedCategory: string | undefined;
+
+  for (let offset = 1; offset <= CATEGORY_ORDER.length; offset++) {
+    const index =
+      (previousIndex + offset + CATEGORY_ORDER.length) % CATEGORY_ORDER.length;
+    const category = CATEGORY_ORDER[index];
+    if (availableCategories.includes(category) && category !== previousCategory) {
+      selectedCategory = category;
+      break;
+    }
+  }
+
+  selectedCategory ??=
+    availableCategories.find((category) => category !== previousCategory) ??
+    availableCategories[0];
+  const categoryPool = pool.filter(
+    (question) => question.category === selectedCategory
+  );
+  const selected = categoryPool[Math.floor(Math.random() * categoryPool.length)];
   const correctAnswer = selected.answers[selected.correctIndex];
-  const answers = shuffle(selected.answers);
+  const answers =
+    selected.category === "Inwoners"
+      ? [...selected.answers].sort(
+          (a, b) => POPULATION_RANGES.indexOf(a) - POPULATION_RANGES.indexOf(b)
+        )
+      : shuffle(selected.answers);
+
   return {
     ...selected,
     answers,
