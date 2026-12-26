@@ -1190,20 +1190,6 @@ export default function HelicopterGame() {
                       ))}
                     </div>
                   </fieldset>
-                  <div className="heli-levels">
-                    {DIFFICULTIES.map((level) => (
-                      <button
-                        key={level.id}
-                        className="heli-level"
-                        onClick={() => startGame(level.id)}
-                      >
-                        <strong>
-                          {level.emoji} {level.label}
-                        </strong>
-                        <span>{level.description}</span>
-                      </button>
-                    ))}
-                  </div>
                   <label className="heli-hint-toggle">
                     <input
                       type="checkbox"
@@ -1227,6 +1213,20 @@ export default function HelicopterGame() {
                       een vraag. Goed is +10 seconden, fout is gewoon verder.
                     </span>
                   </label>
+                  <div className="heli-levels">
+                    {DIFFICULTIES.map((level) => (
+                      <button
+                        key={level.id}
+                        className="heli-level"
+                        onClick={() => startGame(level.id)}
+                      >
+                        <strong>
+                          {level.emoji} {level.label}
+                        </strong>
+                        <span>{level.description}</span>
+                      </button>
+                    ))}
+                  </div>
                 </>
               )}
 
