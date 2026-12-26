@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { cities, City } from "@/data/cities";
+import { City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
+import { destinationCities, MAX_LNG } from "@/lib/levels";
 import { getQuizQuestion } from "@/lib/quiz";
 import type { QuizQuestion } from "@/lib/quiz";
 
@@ -25,10 +26,8 @@ const STORAGE_KEY = "geo-app-helikopter-topscores-v2";
 const LEGACY_STORAGE_KEY = "geo-app-helikopter-topscores";
 const EUROPE_BOUNDS: L.LatLngBoundsExpression = [
   [34, -12],
-  [72, 40],
+  [72, MAX_LNG],
 ];
-const MAX_LNG = 40;
-
 const TIME_MARGIN_OPTIONS = [
   { id: "standard", label: "Kort", detail: "huidige marge", factor: 1 },
   { id: "roomy", label: "Ruim", detail: "+15%", factor: 1.15 },
@@ -249,21 +248,13 @@ function pickTarget(
   timeLeft: number,
   recent: string[]
 ): City {
-  let pool = cities.filter(
-    (c) =>
-      c.population >= minPopulation &&
-      c.lng <= MAX_LNG &&
-      (country === null || c.country === country) &&
-      !recent.includes(c.name) &&
-      (!current || c.name !== current.name)
+  let pool = destinationCities(minPopulation, country).filter(
+    (city) =>
+      !recent.includes(city.name) &&
+      (!current || city.name !== current.name)
   );
   if (pool.length === 0) {
-    pool = cities.filter(
-      (c) =>
-        c.population >= minPopulation &&
-        c.lng <= MAX_LNG &&
-        (country === null || c.country === country)
-    );
+    pool = destinationCities(minPopulation, country);
   }
   const reachableKm = (speedMPerS / 1000) * timeLeft * REACHABLE_FACTOR;
   const maxKm = Math.min(TARGET_MAX_KM, Math.max(reachableKm, TARGET_MIN_KM));
@@ -359,7 +350,7 @@ export default function HelicopterGame() {
   const [saved, setSaved] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
   const [location, setLocation] = useState<LocationInfo | null>(null);
-  const [hintsEnabled, setHintsEnabled] = useState(true);
+  const [hintsEnabled, setHintsEnabled] = useState(false);
   const [quizEnabled, setQuizEnabled] = useState(false);
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
   const [hint, setHint] = useState<{ id: number; bearing: number } | null>(null);
@@ -389,7 +380,7 @@ export default function HelicopterGame() {
   const visitedRef = useRef(0);
   const distanceFlownRef = useRef(0);
   const historyRef = useRef<string[]>([]);
-  const hintsEnabledRef = useRef(true);
+  const hintsEnabledRef = useRef(false);
   const quizEnabledRef = useRef(false);
   const previousDestinationRef = useRef<string | null>(null);
   const nextHintAtRef = useRef(0);
@@ -415,10 +406,11 @@ export default function HelicopterGame() {
     const bounds = map.getBounds().pad(0.5);
     const targetName = targetRef.current?.name;
     const previousDestinationName = previousDestinationRef.current;
-    for (const city of cities) {
+    for (const city of destinationCities(
+      minPopulationRef.current,
+      countryRef.current
+    )) {
       if (
-        city.lng > MAX_LNG ||
-        (countryRef.current !== null && city.country !== countryRef.current) ||
         city.name === targetName ||
         city.name === previousDestinationName ||
         answeredQuizCitiesRef.current.has(city.name) ||
@@ -580,6 +572,11 @@ export default function HelicopterGame() {
 
   function openQuiz(city: City) {
     if (activeQuizRef.current) return;
+    const isDestination = destinationCities(
+      minPopulationRef.current,
+      countryRef.current
+    ).some((destination) => destination.name === city.name);
+    if (!isDestination) return;
     const question = getQuizQuestion(
       city,
       lastQuizCategoryRef.current,
@@ -871,11 +868,9 @@ export default function HelicopterGame() {
     lastQuizCategoryRef.current = null;
     keysRef.current.clear();
 
-    const pool = cities.filter(
-      (c) =>
-        c.population >= level.minPopulation &&
-        c.lng <= MAX_LNG &&
-        (level.country === null || c.country === level.country)
+    const pool = destinationCities(
+      level.minPopulation,
+      level.country
     );
     const reachableKm =
       (level.speedMPerS / 1000) *
@@ -1216,9 +1211,9 @@ export default function HelicopterGame() {
                       onChange={(e) => setHintsEnabled(e.target.checked)}
                     />
                     <span>
-                      💡 Hintpijlen aan: bij een nieuwe bestemming verschijnt de
-                      eerste pijl na maximaal 10 seconden, of eerder bij weinig
-                      resterende tijd.
+                      💡 Hintpijlen aanzetten: bij een nieuwe bestemming verschijnt
+                      de eerste pijl na maximaal 10 seconden, of eerder bij weinig
+                      resterende tijd. Standaard staan ze uit.
                     </span>
                   </label>
                   <label className="heli-hint-toggle">
@@ -1284,9 +1279,10 @@ export default function HelicopterGame() {
                     <h3>🏆 Scores en hints</h3>
                     <p>
                       Je overlevingstijd bepaalt je topscore. Alleen vluchten
-                      met minstens één bereikte stad tellen mee. Bij een nieuwe
-                      bestemming verschijnt de eerste hintpijl na maximaal 10
-                      seconden, of eerder als je resterende tijd kort is.
+                      met minstens één bereikte stad tellen mee. Hintpijlen staan
+                      standaard uit. Als je ze aanzet, verschijnt bij een nieuwe
+                      bestemming de eerste pijl na maximaal 10 seconden, of eerder
+                      als je resterende tijd kort is.
                     </p>
                   </section>
                   <section className="heli-help-section">
@@ -1294,7 +1290,8 @@ export default function HelicopterGame() {
                     <p>
                       De quiz staat standaard uit en zet je apart aan bij de
                       niveaukeuze. Onderweg zie je dan kleine ❓-labels bij andere
-                      steden. Als je zo’n label raakt, pauzeert de tijd en krijg
+                      plaatsen die in het gekozen niveau als bestemming kunnen
+                      voorkomen. Als je zo’n label raakt, pauzeert de tijd en krijg
                       je vier antwoorden via muis of toetsen 1–4. Een goed
                       antwoord levert 10 seconden extra op; bij een fout antwoord
                       ga je gewoon verder.
@@ -1302,18 +1299,21 @@ export default function HelicopterGame() {
                     <p>
                       De categorie wisselt tussen de beschikbare vragen over
                       voetbal, monumenten, bekende personen, boeken, muziek,
-                      jubilea, rivieren, parken, geschiedenis en inwoners.
-                      Muziekvragen gebruiken gevestigde bands en zangers;
-                      jubileumvragen gebruiken gedocumenteerde vieringen. Voor
-                      plaatsen zonder vaste vraag is de inwonersvraag de fallback.
-                      Bij inwonersvragen staan
-                      de antwoordranges van klein naar groot.
+                      jubilea, rivieren, parken, geschiedenis, dranken, lekkernijen
+                      en inwoners. Muziekvragen gebruiken gevestigde bands en
+                      zangers; jubileumvragen gebruiken gedocumenteerde vieringen.
+                      Drankvragen gaan over bekende dranken en biermerken.
+                      Lekkernijvragen vermijden plaatsnamen en duidelijke
+                      afleidingen daarvan in het antwoord. Voor plaatsen zonder
+                      vaste vraag is de inwonersvraag de fallback. Bij
+                      inwonersvragen staan de antwoordranges van klein naar groot.
                     </p>
                     <p>
-                      Op de NL-niveaus verschijnen quizlabels alleen bij
-                      Nederlandse plaatsen. Daar gebruiken inwonersvragen de
-                      ranges 25.000–50.000, 50.000–100.000, 100.000–250.000 en
-                      250.000+.
+                      Quizlabels verschijnen alleen bij plaatsen die in het
+                      gekozen niveau als bestemming kunnen voorkomen. Op de
+                      NL-niveaus zijn dat uitsluitend Nederlandse plaatsen. Daar
+                      gebruiken inwonersvragen de ranges 25.000–50.000,
+                      50.000–100.000, 100.000–250.000 en 250.000+.
                     </p>
                     <p>
                       Een beantwoorde plaats krijgt voor de rest van het spel geen
