@@ -205,6 +205,7 @@ export const cities: City[] = [
 
   // Frankrijk
   { name: "Parijs", country: "Frankrijk", lat: 48.8566, lng: 2.3522, population: 2100000 },
+  { name: "Saint-Denis", country: "Frankrijk", lat: 48.9362, lng: 2.3574, population: 149077 },
   { name: "Marseille", country: "Frankrijk", lat: 43.2965, lng: 5.3698, population: 873000 },
   { name: "Lyon", country: "Frankrijk", lat: 45.764, lng: 4.8357, population: 522000 },
   { name: "Toulouse", country: "Frankrijk", lat: 43.6047, lng: 1.4442, population: 511000 },

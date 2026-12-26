@@ -28,10 +28,13 @@ const NL_POPULATION_RANGES: PopulationRange[] = [
 
 const CATEGORY_ORDER = [
   "Voetbal",
+  "Sport",
   "Monument",
+  "Architectuur",
   "Historische figuren",
   "Boek",
   "Muziek",
+  "Festivals en evenementen",
   "Jubileum",
   "Rivier",
   "Park",

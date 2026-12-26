@@ -1298,20 +1298,27 @@ export default function HelicopterGame() {
                     </p>
                     <p>
                       De categorie wisselt tussen de beschikbare vragen over
-                      voetbal, monumenten, historische figuren, boeken, muziek,
-                      jubilea, rivieren, parken, geschiedenis, dranken, auto's,
-                      lekkernijen en inwoners. Muziekvragen gebruiken gevestigde
-                      bands en zangers; jubileumvragen gebruiken gedocumenteerde
-                      vieringen. Drankvragen gaan over bekende dranken en
-                      biermerken. Autovragen gaan over automerken en hun
-                      verbinding met een plaats. Vragen over historische figuren
-                      gaan over denkers, wetenschappers, kunstenaars en staatslieden
-                      die met een plaats verbonden zijn. Boekvragen gaan over
-                      auteurs die met een plaats verbonden zijn.
+                      voetbal, sport, monumenten, architectuur, historische
+                      figuren, boeken, muziek, festivals en evenementen, jubilea,
+                      rivieren, parken, geschiedenis, dranken, auto's, lekkernijen
+                      en inwoners. Sportvragen gaan over Olympische Spelen,
+                      WK-finales en andere sporten; voetbalvragen over clubs en
+                      stadions. Architectuurvragen gaan over ontwerpers en
+                      bouwwerken. Festivalvragen gaan over terugkerende
+                      evenementen. Muziekvragen gebruiken gevestigde bands en
+                      zangers; jubileumvragen gebruiken gedocumenteerde vieringen.
+                      Drankvragen gaan over bekende dranken en biermerken.
+                      Autovragen gaan over automerken en hun verbinding met een
+                      plaats. Vragen over historische figuren gaan over denkers,
+                      wetenschappers, kunstenaars en staatslieden die met een
+                      plaats verbonden zijn. Boekvragen gaan over auteurs en
+                      literaire werken die met een plaats verbonden zijn.
                       Lekkernijvragen vermijden plaatsnamen en duidelijke
-                      afleidingen daarvan in het antwoord. Voor plaatsen zonder
-                      vaste vraag is de inwonersvraag de fallback. Bij
-                      inwonersvragen staan de antwoordranges van klein naar groot.
+                      afleidingen daarvan in het antwoord. Bij de toegevoegde
+                      vragen bevat geen enkel antwoord de naam van de
+                      bestemmingsplaats. Voor plaatsen zonder vaste vraag is de
+                      inwonersvraag de fallback. Bij inwonersvragen staan de
+                      antwoordranges van klein naar groot.
                     </p>
                     <p>
                       Quizlabels verschijnen alleen bij plaatsen die in het
