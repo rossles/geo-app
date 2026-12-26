@@ -21,7 +21,7 @@ Een geografisch spel gebouwd met Next.js: bestuur een helikopter boven Europa en
 - Bestemmingen en startplaatsen liggen tot uiterlijk 40° oosterlengte (ongeveer Moskou). Voor de NL-niveaus geldt bovendien dat alleen Nederlandse plaatsen worden gebruikt. De laatste 10 bestemmingen worden uitgesloten bij de volgende keuze.
 - De **HUD** verschijnt alleen tijdens het vliegen en na game over. Bovenaan staan locatie en vluchtstatistieken; onderaan staan gecentreerd en in grote tekst de resterende seconden en bestemming. Boven zee verschijnt ook de zeenaam, bijvoorbeeld `Boven zee: Noordzee`.
 - **Hintpijlen (optie bij de niveaukeuze, standaard aan):** bij elke nieuwe bestemming verschijnt de eerste pijl na maximaal 10 seconden. Bij weinig resterende tijd wordt dat vervroegd tot uiterlijk de helft van de resterende tijd (minimaal 1 seconde); volgende pijlen hebben een interval van 10 seconden. De pijl wijst in een van de 8 richtingen rond de helikopter.
-- **Quizvragen (apart aan te zetten bij de niveaukeuze, standaard uit):** andere steden krijgen een klein ❓-label. Bij contact pauzeert de tijd en verschijnt een pop-up met vier antwoorden, te kiezen via muis of toetsen 1–4. Een goed antwoord geeft 10 seconden extra; een fout antwoord heeft geen straf en je gaat gewoon verder. Een beantwoorde stad krijgt voor de rest van het spel geen nieuwe quiz, maar blijft verkiesbaar als bestemming. Bij een open quiz die bestemming wordt, verdwijnt het label tijdens de vlucht naar die bestemming en tijdens het volgende been; pas na aankomst bij die volgende bestemming verschijnt de quiz weer. De categorie wisselt bij elke nieuwe vraag tussen voetbal, monumenten, bekende personen, boeken, geografie en inwoners. Voor plaatsen zonder vaste vraag zijn er generieke geografievragen, zodat de quiz niet vrijwel alleen over inwoners gaat. Inwonersvragen gebruiken realistische ranges van nabijgelegen steden als afleiders en tonen de antwoorden oplopend van klein naar groot. Op de NL-niveaus verschijnen quizlabels uitsluitend bij Nederlandse plaatsen en gebruiken inwonersvragen de ranges 25.000–50.000, 50.000–100.000, 100.000–250.000 en 250.000+.
+- **Quizvragen (apart aan te zetten bij de niveaukeuze, standaard uit):** andere steden krijgen een klein ❓-label. Bij contact pauzeert de tijd en verschijnt een pop-up met vier antwoorden, te kiezen via muis of toetsen 1–4. Een goed antwoord geeft 10 seconden extra; een fout antwoord heeft geen straf en je gaat gewoon verder. Een beantwoorde stad krijgt voor de rest van het spel geen nieuwe quiz, maar blijft verkiesbaar als bestemming. Bij een open quiz die bestemming wordt, verdwijnt het label tijdens de vlucht naar die bestemming en tijdens het volgende been; pas na aankomst bij die volgende bestemming verschijnt de quiz weer. De categorie wisselt tussen de beschikbare vragen over voetbal, monumenten, bekende personen, boeken en inwoners. Voor plaatsen zonder vaste vraag is de inwonersvraag de fallback. Inwonersvragen gebruiken realistische ranges van nabijgelegen steden als afleiders en tonen de antwoorden oplopend van klein naar groot. Op de NL-niveaus verschijnen quizlabels uitsluitend bij Nederlandse plaatsen en gebruiken inwonersvragen de ranges 25.000–50.000, 50.000–100.000, 100.000–250.000 en 250.000+.
 - **Full screen:** de knop ⛶ Full screen staat op de menu-schermen en in de HUD. Esc verlaat fullscreen weer. Op browsers zonder Fullscreen API is de knop verborgen.
 
 ## Topscores en opslag
@@ -43,12 +43,18 @@ Open daarna [http://localhost:3000](http://localhost:3000) (de root verwijst doo
 
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - `components/HelicopterGame.tsx`: menu-schermen, Leaflet-kaart, spel-loop, quiz-pauze, HUD, fullscreen en score-opslag
-- `data/cities.ts`: 277 Europese plaatsen met coördinaten en inwonertal, waaronder 80 Nederlandse plaatsen voor de NL-niveaus
+- `data/cities.ts`: 340 Europese plaatsen met coördinaten en inwonertal, waaronder 143 Nederlandse plaatsen voor de NL-niveaus
 - `data/quiz.ts`: 37 vaste vragen over voetbal, monumenten, boeken en bekende personen
-- `lib/quiz.ts`: categorierotatie, generieke geografievragen, geschudde antwoorden en oplopend gesorteerde inwonersvragen met afleiders uit nabijgelegen steden; NL-niveaus hebben eigen inwonersranges
+- `lib/quiz.ts`: categorierotatie tussen beschikbare vragen, geschudde antwoorden en oplopend gesorteerde inwonersvragen met afleiders uit nabijgelegen steden; NL-niveaus hebben eigen inwonersranges
 - `lib/geo.ts`: haversine-afstandsberekening
 - Kaarttegels en reverse geocoding via OpenStreetMap/Nominatim (met throttling: max 1 verzoek per 5 s en alleen na 10 km verplaatsing)
 - Zeenamen via een eenmalig lazy geladen Natural Earth-bestand (publiek domein), met lokale punt-in-polygoon-detectie en Nederlandse namen waar beschikbaar
+
+## Data en definities
+
+- De oorspronkelijke Europese selectie is handmatig samengesteld en niet volledig.
+- Voor deze NL-aanvulling zijn 63 plaatsgerichte records uit [GeoNames](https://www.geonames.org/) gebruikt (CC BY 4.0), met minstens 25.000 inwoners. Wijken (`PPLX`), dubbele aliassen en reeds vertegenwoordigde combinaties zoals Sittard-Geleen zijn overgeslagen.
+- Bestaande records zijn niet opnieuw gevalidateerd. De NL-lijst is daarom een ruimere spelselectie, geen volledige of uniforme officiële CBS-woonplaatsenlijst.
 
 ## Instelbare constanten
 

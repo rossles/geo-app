@@ -1300,9 +1300,10 @@ export default function HelicopterGame() {
                       ga je gewoon verder.
                     </p>
                     <p>
-                      De categorie wisselt bij elke nieuwe vraag tussen voetbal,
-                      monumenten, bekende personen, boeken, geografie en
-                      inwoners. Bij inwonersvragen staan de antwoordranges van
+                      De categorie wisselt tussen de beschikbare vragen over
+                      voetbal, monumenten, bekende personen, boeken en inwoners.
+                      Voor plaatsen zonder vaste vraag is de inwonersvraag de
+                      fallback. Bij inwonersvragen staan de antwoordranges van
                       klein naar groot.
                     </p>
                     <p>

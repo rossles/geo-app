@@ -31,7 +31,6 @@ const CATEGORY_ORDER = [
   "Monument",
   "Bekende persoon",
   "Boek",
-  "Geografie",
   "Inwoners",
 ];
 
@@ -94,25 +93,6 @@ function populationQuestion(
   };
 }
 
-function nearbyCityQuestion(city: City): QuizQuestion {
-  const nearby = cities
-    .filter((other) => other.name !== city.name)
-    .map((other) => ({
-      name: other.name,
-      distance: distanceKm(city, other),
-    }))
-    .sort((a, b) => a.distance - b.distance)
-    .slice(0, 4);
-
-  return {
-    city: city.name,
-    category: "Geografie",
-    question: `Welke van deze plaatsen ligt het dichtst bij ${city.name}?`,
-    answers: nearby.map((item) => item.name),
-    correctIndex: 0,
-  };
-}
-
 export function getQuizQuestion(
   city: City,
   previousCategory?: string | null,
@@ -126,7 +106,6 @@ export function getQuizQuestion(
   const rangeLabels = ranges.map((range) => range.label);
   const pool = [
     ...curatedQuestions.filter((question) => question.city === city.name),
-    nearbyCityQuestion(city),
     populationQuestion(city, ranges),
   ];
   const availableCategories = [...new Set(pool.map((question) => question.category))];
