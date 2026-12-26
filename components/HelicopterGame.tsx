@@ -1298,11 +1298,14 @@ export default function HelicopterGame() {
                     </p>
                     <p>
                       De categorie wisselt tussen de beschikbare vragen over
-                      voetbal, monumenten, bekende personen, boeken, muziek,
-                      jubilea, rivieren, parken, geschiedenis, dranken, lekkernijen
-                      en inwoners. Muziekvragen gebruiken gevestigde bands en
-                      zangers; jubileumvragen gebruiken gedocumenteerde vieringen.
-                      Drankvragen gaan over bekende dranken en biermerken.
+                      voetbal, monumenten, bekende personen, filosofie, boeken,
+                      muziek, jubilea, rivieren, parken, geschiedenis, dranken,
+                      auto's, lekkernijen en inwoners. Muziekvragen gebruiken
+                      gevestigde bands en zangers; jubileumvragen gebruiken
+                      gedocumenteerde vieringen. Drankvragen gaan over bekende
+                      dranken en biermerken. Autovragen gaan over automerken en
+                      hun verbinding met een plaats. Filosofie- en boekvragen gaan
+                      over denkers en auteurs die met een plaats verbonden zijn.
                       Lekkernijvragen vermijden plaatsnamen en duidelijke
                       afleidingen daarvan in het antwoord. Voor plaatsen zonder
                       vaste vraag is de inwonersvraag de fallback. Bij

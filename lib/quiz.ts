@@ -30,6 +30,7 @@ const CATEGORY_ORDER = [
   "Voetbal",
   "Monument",
   "Bekende persoon",
+  "Filosofie",
   "Boek",
   "Muziek",
   "Jubileum",
@@ -37,6 +38,7 @@ const CATEGORY_ORDER = [
   "Park",
   "Geschiedenis",
   "Drank",
+  "Auto",
   "Lekkernij",
   "Inwoners",
 ];
