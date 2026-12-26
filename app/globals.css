@@ -579,3 +579,124 @@ body {
     opacity: 0;
   }
 }
+
+.heli-overlay.quiz {
+  z-index: 2500;
+  background: rgba(45, 49, 66, 0.68);
+}
+
+.heli-quiz-panel {
+  max-width: 560px;
+  text-align: left;
+}
+
+.heli-quiz-category {
+  margin: 0 0 8px;
+  color: #4f5d75;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.heli-quiz-panel h2 {
+  margin: 0 0 18px;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+
+.heli-quiz-answers {
+  display: grid;
+  gap: 10px;
+}
+
+.heli-quiz-answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dfe4ea;
+  border-radius: 10px;
+  background: #f8f9fa;
+  color: #2d3142;
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.heli-quiz-answer:hover:not(:disabled) {
+  border-color: #a29bfe;
+  background: #efedff;
+}
+
+.heli-quiz-answer:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.heli-quiz-answer.correct {
+  border-color: #28a745;
+  background: #d4edda;
+  color: #155724;
+}
+
+.heli-quiz-answer.wrong {
+  border-color: #dc3545;
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.heli-quiz-key {
+  display: inline-flex;
+  flex: 0 0 26px;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #e9ecef;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.heli-quiz-help {
+  margin: 16px 0 0;
+  color: #4f5d75;
+  font-size: 0.9rem;
+}
+
+.heli-quiz-feedback {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eef0f3;
+}
+
+.heli-quiz-feedback p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.heli-quiz-label {
+  background: transparent;
+  border: none;
+  pointer-events: none;
+}
+
+.heli-quiz-label span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #2d3142;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(45, 49, 66, 0.2);
+}

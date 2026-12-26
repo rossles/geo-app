@@ -5,6 +5,8 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { cities, City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
+import { getQuizQuestion } from "@/lib/quiz";
+import type { QuizQuestion } from "@/lib/quiz";
 
 const ZOOM = 11;
 const TARGET_MIN_KM = 30;
@@ -15,6 +17,8 @@ const MAX_SCORES = 10;
 const HISTORY_SIZE = 10;
 const HINT_INTERVAL_MS = 10000;
 const MIN_HINT_DELAY_MS = 1000;
+const QUIZ_BONUS_SECONDS = 10;
+const QUIZ_LABEL_UPDATE_MS = 250;
 const SEA_DATA_URL =
   "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_geography_marine_polys.geojson";
 const STORAGE_KEY = "geo-app-helikopter-topscores-v2";
@@ -32,7 +36,7 @@ const DIFFICULTIES = [
     label: "Makkelijk",
     minPopulation: 500_000,
     speedMPerS: 12_000,
-    timeMargin: 1.15,
+    timeMargin: 1.25,
     description:
       "Alleen grote steden (500.000+): snellere helikopter en een krapper tijdmarge.",
   },
@@ -42,7 +46,7 @@ const DIFFICULTIES = [
     label: "Gemiddeld",
     minPopulation: 250_000,
     speedMPerS: 10_000,
-    timeMargin: 1.25,
+    timeMargin: 1.35,
     description: "Steden van 250.000+ inwoners.",
   },
   {
@@ -51,7 +55,7 @@ const DIFFICULTIES = [
     label: "Moeilijk",
     minPopulation: 100_000,
     speedMPerS: 10_000,
-    timeMargin: 1.25,
+    timeMargin: 1.35,
     description: "Ook kleinere steden (100.000+): lastiger te vinden op de kaart.",
   },
 ] as const;
@@ -72,6 +76,12 @@ type Hud = {
 };
 
 type LocationInfo = { place: string; province: string; country: string };
+type ActiveQuiz = {
+  city: City;
+  question: QuizQuestion;
+  selected: number | null;
+};
+type QuizMarker = { city: City; marker: L.Marker };
 
 function emptyScores(): ScoreBook {
   return { easy: [], medium: [], hard: [] };
@@ -273,7 +283,7 @@ function targetIcon(target: City) {
   });
 }
 
-function isTouchingTarget(
+function isTouchingLabel(
   heliMarker: L.Marker | null,
   targetMarker: L.Marker | null
 ) {
@@ -309,6 +319,8 @@ export default function HelicopterGame() {
   const [showPanel, setShowPanel] = useState(false);
   const [location, setLocation] = useState<LocationInfo | null>(null);
   const [hintsEnabled, setHintsEnabled] = useState(true);
+  const [quizEnabled, setQuizEnabled] = useState(true);
+  const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
   const [hint, setHint] = useState<{ id: number; bearing: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
@@ -318,23 +330,69 @@ export default function HelicopterGame() {
   const mapRef = useRef<L.Map | null>(null);
   const heliRef = useRef<L.Marker | null>(null);
   const targetMarkerRef = useRef<L.Marker | null>(null);
+  const quizLayerRef = useRef<L.LayerGroup | null>(null);
+  const quizMarkersRef = useRef<QuizMarker[]>([]);
+  const activeQuizRef = useRef<ActiveQuiz | null>(null);
+  const answeredQuizCitiesRef = useRef<Set<string>>(new Set());
+  const lastQuizLabelUpdateRef = useRef(0);
+  const quizOpenedAtRef = useRef(0);
   const posRef = useRef<LatLng>({ lat: 52.0907, lng: 5.1214 });
   const targetRef = useRef<City | null>(null);
   const minPopulationRef = useRef(250_000);
   const speedMPerSRef = useRef(10_000);
-  const timeMarginRef = useRef(1.25);
+  const timeMarginRef = useRef(1.35);
   const timeLeftRef = useRef(TARGET_SELECTION_SECONDS);
   const elapsedRef = useRef(0);
   const visitedRef = useRef(0);
   const distanceFlownRef = useRef(0);
   const historyRef = useRef<string[]>([]);
   const hintsEnabledRef = useRef(true);
+  const quizEnabledRef = useRef(true);
   const nextHintAtRef = useRef(0);
   const keysRef = useRef<Set<string>>(new Set());
   const frameRef = useRef(0);
   const lastTsRef = useRef(0);
   const hudLastRef = useRef(0);
   const panelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function updateQuizLabels(force = false) {
+    const now = performance.now();
+    if (!force && now - lastQuizLabelUpdateRef.current < QUIZ_LABEL_UPDATE_MS) {
+      return;
+    }
+    lastQuizLabelUpdateRef.current = now;
+    const layer = quizLayerRef.current;
+    const map = mapRef.current;
+    if (!layer || !map) return;
+    layer.clearLayers();
+    quizMarkersRef.current = [];
+    if (!quizEnabledRef.current || activeQuizRef.current) return;
+
+    const bounds = map.getBounds().pad(0.5);
+    const targetName = targetRef.current?.name;
+    for (const city of cities) {
+      if (
+        city.lng > MAX_LNG ||
+        city.name === targetName ||
+        answeredQuizCitiesRef.current.has(city.name) ||
+        !bounds.contains([city.lat, city.lng])
+      ) {
+        continue;
+      }
+      const marker = L.marker([city.lat, city.lng], {
+        icon: L.divIcon({
+          className: "heli-quiz-label",
+          html: `<span>❓ ${city.name}</span>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        }),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 300,
+      }).addTo(layer);
+      quizMarkersRef.current.push({ city, marker });
+    }
+  }
 
   function destroyMap() {
     cancelAnimationFrame(frameRef.current);
@@ -346,6 +404,9 @@ export default function HelicopterGame() {
     mapRef.current = null;
     heliRef.current = null;
     targetMarkerRef.current = null;
+    quizLayerRef.current = null;
+    quizMarkersRef.current = [];
+    activeQuizRef.current = null;
   }
 
   useEffect(() => {
@@ -434,6 +495,11 @@ export default function HelicopterGame() {
   }, [hintsEnabled]);
 
   useEffect(() => {
+    quizEnabledRef.current = quizEnabled;
+    updateQuizLabels(true);
+  }, [quizEnabled]);
+
+  useEffect(() => {
     setFullscreenSupported(Boolean(document.documentElement.requestFullscreen));
     const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onChange);
@@ -448,6 +514,63 @@ export default function HelicopterGame() {
         await pageRef.current?.requestFullscreen();
       }
     } catch {}
+  }
+
+  useEffect(() => {
+    if (!activeQuiz) return;
+    const down = (event: KeyboardEvent) => {
+      if (activeQuiz.selected === null && /^[1-4]$/.test(event.key)) {
+        event.preventDefault();
+        answerQuiz(Number(event.key) - 1);
+      } else if (activeQuiz.selected !== null && event.key === "Enter") {
+        event.preventDefault();
+        closeQuiz();
+      }
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, [activeQuiz]);
+
+  function openQuiz(city: City) {
+    if (activeQuizRef.current) return;
+    const next: ActiveQuiz = {
+      city,
+      question: getQuizQuestion(city),
+      selected: null,
+    };
+    answeredQuizCitiesRef.current.add(city.name);
+    activeQuizRef.current = next;
+    setActiveQuiz(next);
+    quizOpenedAtRef.current = performance.now();
+    keysRef.current.clear();
+    cancelAnimationFrame(frameRef.current);
+    updateQuizLabels(true);
+  }
+
+  function answerQuiz(index: number) {
+    const current = activeQuizRef.current;
+    if (!current || current.selected !== null) return;
+    const next = { ...current, selected: index };
+    activeQuizRef.current = next;
+    setActiveQuiz(next);
+    if (index === current.question.correctIndex) {
+      timeLeftRef.current += QUIZ_BONUS_SECONDS;
+      setHud((hud) => ({ ...hud, timeLeft: timeLeftRef.current }));
+    }
+  }
+
+  function closeQuiz() {
+    if (!activeQuizRef.current) return;
+    const now = performance.now();
+    nextHintAtRef.current += now - quizOpenedAtRef.current;
+    activeQuizRef.current = null;
+    setActiveQuiz(null);
+    keysRef.current.clear();
+    lastTsRef.current = now;
+    updateQuizLabels(true);
+    if (mapRef.current) {
+      frameRef.current = requestAnimationFrame(loop);
+    }
   }
 
   function endGame() {
@@ -465,7 +588,10 @@ export default function HelicopterGame() {
   }
 
   function loop(ts: number) {
-    const dt = Math.min((ts - lastTsRef.current) / 1000, 0.1);
+    const dt = Math.max(
+      0,
+      Math.min((ts - lastTsRef.current) / 1000, 0.1)
+    );
     lastTsRef.current = ts;
 
     timeLeftRef.current -= dt;
@@ -511,7 +637,7 @@ export default function HelicopterGame() {
     const target = targetRef.current;
     if (
       target &&
-      isTouchingTarget(heliRef.current, targetMarkerRef.current)
+      isTouchingLabel(heliRef.current, targetMarkerRef.current)
     ) {
       visitedRef.current += 1;
       const nextTarget = pickTarget(
@@ -537,6 +663,17 @@ export default function HelicopterGame() {
       );
       setHint(null);
       nextHintAtRef.current = ts + firstHintDelayMs(timeLeftRef.current);
+      updateQuizLabels(true);
+    }
+
+    if (quizEnabledRef.current && !activeQuizRef.current) {
+      const touched = quizMarkersRef.current.find(({ marker }) =>
+        isTouchingLabel(heliRef.current, marker)
+      );
+      if (touched) {
+        openQuiz(touched.city);
+        return;
+      }
     }
 
     const hintTarget = targetRef.current;
@@ -627,6 +764,10 @@ export default function HelicopterGame() {
       ).addTo(map);
     }
 
+    quizLayerRef.current = L.layerGroup().addTo(map);
+    updateQuizLabels(true);
+    map.on("move", () => updateQuizLabels());
+
     const now = performance.now();
     lastTsRef.current = now;
     nextHintAtRef.current = now + firstHintDelayMs(timeLeftRef.current);
@@ -668,6 +809,9 @@ export default function HelicopterGame() {
     setShowPanel(false);
     setLocation(null);
     setHint(null);
+    setActiveQuiz(null);
+    activeQuizRef.current = null;
+    answeredQuizCitiesRef.current.clear();
     keysRef.current.clear();
 
     const pool = cities.filter(
@@ -693,6 +837,7 @@ export default function HelicopterGame() {
       if (hasReachableTarget) break;
     }
     posRef.current = { lat: startCity.lat, lng: startCity.lng };
+    answeredQuizCitiesRef.current.add(startCity.name);
 
     minPopulationRef.current = level.minPopulation;
     speedMPerSRef.current = level.speedMPerS;
@@ -736,6 +881,9 @@ export default function HelicopterGame() {
     setShowPanel(false);
     setHint(null);
     setLocation(null);
+    setActiveQuiz(null);
+    activeQuizRef.current = null;
+    answeredQuizCitiesRef.current.clear();
     keysRef.current.clear();
     setPhase("menu");
   }
@@ -843,6 +991,63 @@ export default function HelicopterGame() {
           </div>
         )}
 
+        {activeQuiz && (
+          <div className="heli-overlay quiz">
+            <div
+              className="card heli-panel heli-quiz-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="quiz-title"
+            >
+              <p className="heli-quiz-category">
+                {activeQuiz.question.category} · {activeQuiz.city.name}
+              </p>
+              <h2 id="quiz-title">{activeQuiz.question.question}</h2>
+              <div className="heli-quiz-answers">
+                {activeQuiz.question.answers.map((answer, index) => {
+                  const selected = activeQuiz.selected;
+                  const stateClass =
+                    selected === null
+                      ? ""
+                      : index === activeQuiz.question.correctIndex
+                        ? " correct"
+                        : index === selected
+                          ? " wrong"
+                          : "";
+                  return (
+                    <button
+                      key={answer}
+                      className={`heli-quiz-answer${stateClass}`}
+                      onClick={() => answerQuiz(index)}
+                      disabled={selected !== null}
+                    >
+                      <span className="heli-quiz-key">{index + 1}</span>
+                      <span>{answer}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {activeQuiz.selected === null ? (
+                <p className="heli-quiz-help">
+                  Klik op een antwoord of gebruik de toetsen 1–4. De tijd staat
+                  gepauzeerd.
+                </p>
+              ) : (
+                <div className="heli-quiz-feedback">
+                  <p>
+                    {activeQuiz.selected === activeQuiz.question.correctIndex
+                      ? `✅ Goed! Je krijgt ${QUIZ_BONUS_SECONDS} seconden extra.`
+                      : `❌ Niet goed. Het juiste antwoord is: ${activeQuiz.question.answers[activeQuiz.question.correctIndex]}. Je gaat gewoon verder.`}
+                  </p>
+                  <button className="btn primary" onClick={closeQuiz}>
+                    Verder
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {(phase === "menu" ||
           phase === "levels" ||
           phase === "help" ||
@@ -927,6 +1132,17 @@ export default function HelicopterGame() {
                       resterende tijd.
                     </span>
                   </label>
+                  <label className="heli-hint-toggle">
+                    <input
+                      type="checkbox"
+                      checked={quizEnabled}
+                      onChange={(e) => setQuizEnabled(e.target.checked)}
+                    />
+                    <span>
+                      ❓ Quizvragen aan: vlieg over een klein ❓-label voor een
+                      vraag. Goed is +10 seconden, fout is gewoon verder.
+                    </span>
+                  </label>
                 </>
               )}
 
@@ -959,9 +1175,10 @@ export default function HelicopterGame() {
                     <p>
                       De tijd voor elk vluchtbeen wordt berekend uit de afstand
                       tot de bestemming: afstand gedeeld door de snelheid van
-                      je niveau, maal de tijdmarge. Er is geen vaste bonus meer
-                      per stad. Op makkelijk vliegt de helikopter sneller en is
-                      de tijdmarge krapper.
+                      je niveau, maal de tijdmarge. Voor het bereiken van een
+                      bestemming is er geen vaste bonus meer. Op makkelijk
+                      vliegt de helikopter sneller en is de tijdmarge krapper.
+                      Een goed quizantwoord levert wél 10 seconden extra op.
                     </p>
                   </section>
                   <section className="heli-help-section">
@@ -971,6 +1188,16 @@ export default function HelicopterGame() {
                       met minstens één bereikte stad tellen mee. Bij een nieuwe
                       bestemming verschijnt de eerste hintpijl na maximaal 10
                       seconden, of eerder als je resterende tijd kort is.
+                    </p>
+                  </section>
+                  <section className="heli-help-section">
+                    <h3>❓ Quizvragen</h3>
+                    <p>
+                      Onderweg zie je kleine ❓-labels bij andere steden. Als je
+                      zo’n label raakt, pauzeert de tijd en krijg je vier
+                      antwoorden. Klik erop of gebruik de toetsen 1–4. Een goed
+                      antwoord levert 10 seconden extra op; bij een fout antwoord
+                      ga je gewoon verder.
                     </p>
                   </section>
                 </>
