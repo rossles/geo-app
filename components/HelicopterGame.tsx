@@ -1301,10 +1301,12 @@ export default function HelicopterGame() {
                     </p>
                     <p>
                       De categorie wisselt tussen de beschikbare vragen over
-                      voetbal, monumenten, bekende personen, boeken en inwoners.
-                      Voor plaatsen zonder vaste vraag is de inwonersvraag de
-                      fallback. Bij inwonersvragen staan de antwoordranges van
-                      klein naar groot.
+                      voetbal, monumenten, bekende personen, boeken, muziek,
+                      jubilea, rivieren en inwoners. Muziekvragen gebruiken
+                      gevestigde bands en zangers; jubileumvragen gebruiken
+                      gedocumenteerde vieringen. Voor plaatsen zonder vaste vraag
+                      is de inwonersvraag de fallback. Bij inwonersvragen staan
+                      de antwoordranges van klein naar groot.
                     </p>
                     <p>
                       Op de NL-niveaus verschijnen quizlabels alleen bij

@@ -31,6 +31,9 @@ const CATEGORY_ORDER = [
   "Monument",
   "Bekende persoon",
   "Boek",
+  "Muziek",
+  "Jubileum",
+  "Rivier",
   "Inwoners",
 ];
 
