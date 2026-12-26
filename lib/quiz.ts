@@ -34,6 +34,8 @@ const CATEGORY_ORDER = [
   "Muziek",
   "Jubileum",
   "Rivier",
+  "Park",
+  "Geschiedenis",
   "Inwoners",
 ];
 
