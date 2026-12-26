@@ -1,30 +1,8 @@
-import { cities, City } from "../data/cities";
+import { City } from "../data/cities";
 import { curatedQuestions } from "../data/quiz";
 import type { QuizQuestion } from "../data/quiz";
-import { distanceKm } from "./geo";
 
 export type { QuizQuestion } from "../data/quiz";
-
-type PopulationRange = {
-  label: string;
-  min: number;
-  max?: number;
-};
-
-const POPULATION_RANGES: PopulationRange[] = [
-  { label: "minder dan 100.000", min: 0, max: 100_000 },
-  { label: "100.000 tot 250.000", min: 100_000, max: 250_000 },
-  { label: "250.000 tot 500.000", min: 250_000, max: 500_000 },
-  { label: "500.000 tot 1 miljoen", min: 500_000, max: 1_000_000 },
-  { label: "meer dan 1 miljoen", min: 1_000_000 },
-];
-
-const NL_POPULATION_RANGES: PopulationRange[] = [
-  { label: "25.000 tot 50.000", min: 25_000, max: 50_000 },
-  { label: "50.000 tot 100.000", min: 50_000, max: 100_000 },
-  { label: "100.000 tot 250.000", min: 100_000, max: 250_000 },
-  { label: "250.000+", min: 250_000 },
-];
 
 const CATEGORY_ORDER = [
   "Voetbal",
@@ -42,18 +20,12 @@ const CATEGORY_ORDER = [
   "Drank",
   "Auto",
   "Lekkernij",
-  "Inwoners",
 ];
 
-function populationRangeIndex(
-  population: number,
-  ranges: PopulationRange[]
-) {
-  return ranges.findIndex(
-    (range) =>
-      population >= range.min &&
-      (range.max === undefined || population < range.max)
-  );
+const QUIZ_CITY_NAMES = new Set(curatedQuestions.map((question) => question.city));
+
+export function hasQuizQuestion(cityName: string) {
+  return QUIZ_CITY_NAMES.has(cityName);
 }
 
 function shuffle<T>(items: T[]) {
@@ -65,60 +37,13 @@ function shuffle<T>(items: T[]) {
   return result;
 }
 
-function populationQuestion(
-  city: City,
-  ranges: PopulationRange[]
-): QuizQuestion {
-  const correctRange = populationRangeIndex(city.population, ranges);
-  const nearbyRanges = cities
-    .filter((other) => other.name !== city.name && other.lng <= 40)
-    .map((other) => ({
-      range: populationRangeIndex(other.population, ranges),
-      distance: distanceKm(city, other),
-    }))
-    .filter((item) => item.range >= 0)
-    .sort((a, b) => a.distance - b.distance)
-    .map((item) => item.range);
-  const distractorRanges: number[] = [];
-
-  for (const range of [
-    ...nearbyRanges,
-    ...ranges.map((_, index) => index),
-  ]) {
-    if (
-      range !== correctRange &&
-      !distractorRanges.includes(range) &&
-      distractorRanges.length < 3
-    ) {
-      distractorRanges.push(range);
-    }
-  }
-
-  const rangeIndices = [correctRange, ...distractorRanges];
-  return {
-    city: city.name,
-    category: "Inwoners",
-    question: `Welke inwonersrange past bij ${city.name}?`,
-    answers: rangeIndices.map((index) => ranges[index].label),
-    correctIndex: 0,
-  };
-}
-
 export function getQuizQuestion(
   city: City,
-  previousCategory?: string | null,
-  populationRangeMode: "standard" | "nl" = "standard"
-): QuizQuestion {
-  const ranges =
-    populationRangeMode === "nl" &&
-    populationRangeIndex(city.population, NL_POPULATION_RANGES) >= 0
-      ? NL_POPULATION_RANGES
-      : POPULATION_RANGES;
-  const rangeLabels = ranges.map((range) => range.label);
-  const pool = [
-    ...curatedQuestions.filter((question) => question.city === city.name),
-    populationQuestion(city, ranges),
-  ];
+  previousCategory?: string | null
+): QuizQuestion | null {
+  const pool = curatedQuestions.filter((question) => question.city === city.name);
+  if (pool.length === 0) return null;
+
   const availableCategories = [...new Set(pool.map((question) => question.category))];
   const previousIndex = previousCategory
     ? CATEGORY_ORDER.indexOf(previousCategory)
@@ -143,12 +68,7 @@ export function getQuizQuestion(
   );
   const selected = categoryPool[Math.floor(Math.random() * categoryPool.length)];
   const correctAnswer = selected.answers[selected.correctIndex];
-  const answers =
-    selected.category === "Inwoners"
-      ? [...selected.answers].sort(
-          (a, b) => rangeLabels.indexOf(a) - rangeLabels.indexOf(b)
-        )
-      : shuffle(selected.answers);
+  const answers = shuffle(selected.answers);
 
   return {
     ...selected,

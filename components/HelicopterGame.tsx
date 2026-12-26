@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 import { City } from "@/data/cities";
 import { distanceKm, LatLng } from "@/lib/geo";
 import { destinationCities, MAX_LNG } from "@/lib/levels";
-import { getQuizQuestion } from "@/lib/quiz";
+import { getQuizQuestion, hasQuizQuestion } from "@/lib/quiz";
 import type { QuizQuestion } from "@/lib/quiz";
 
 const ZOOM = 11;
@@ -414,6 +414,7 @@ export default function HelicopterGame() {
         city.name === targetName ||
         city.name === previousDestinationName ||
         answeredQuizCitiesRef.current.has(city.name) ||
+        !hasQuizQuestion(city.name) ||
         !bounds.contains([city.lat, city.lng])
       ) {
         continue;
@@ -577,11 +578,8 @@ export default function HelicopterGame() {
       countryRef.current
     ).some((destination) => destination.name === city.name);
     if (!isDestination) return;
-    const question = getQuizQuestion(
-      city,
-      lastQuizCategoryRef.current,
-      countryRef.current === "Nederland" ? "nl" : "standard"
-    );
+    const question = getQuizQuestion(city, lastQuizCategoryRef.current);
+    if (!question) return;
     lastQuizCategoryRef.current = question.category;
     const next: ActiveQuiz = {
       city,
@@ -1291,7 +1289,8 @@ export default function HelicopterGame() {
                       De quiz staat standaard uit en zet je apart aan bij de
                       niveaukeuze. Onderweg zie je dan kleine ❓-labels bij andere
                       plaatsen die in het gekozen niveau als bestemming kunnen
-                      voorkomen. Als je zo’n label raakt, pauzeert de tijd en krijg
+                      voorkomen én een vaste vraag hebben. Als je zo’n label raakt,
+                      pauzeert de tijd en krijg
                       je vier antwoorden via muis of toetsen 1–4. Een goed
                       antwoord levert 10 seconden extra op; bij een fout antwoord
                       ga je gewoon verder.
@@ -1300,8 +1299,8 @@ export default function HelicopterGame() {
                       De categorie wisselt tussen de beschikbare vragen over
                       voetbal, sport, monumenten, architectuur, historische
                       figuren, boeken, muziek, festivals en evenementen, jubilea,
-                      rivieren, parken, geschiedenis, dranken, auto's, lekkernijen
-                      en inwoners. Sportvragen gaan over Olympische Spelen,
+                      rivieren, parken, geschiedenis, dranken, auto's en
+                      lekkernijen. Sportvragen gaan over Olympische Spelen,
                       WK-finales en andere sporten; voetbalvragen over clubs en
                       stadions. Architectuurvragen gaan over ontwerpers en
                       bouwwerken. Festivalvragen gaan over terugkerende
@@ -1320,16 +1319,16 @@ export default function HelicopterGame() {
                       bijvoorbeeld een jaartal, datum, duur, stadion, bouwstijl,
                       logo of ingrediënten. Dat geldt ook voor evenementen en
                       lekkernijen.
-                      Voor plaatsen zonder vaste vraag is de inwonersvraag de
-                      fallback. Bij inwonersvragen staan de antwoordranges van
-                      klein naar groot.
+                      Plaatsen zonder een geschikte vaste vraag krijgen geen
+                      quizlabel en leveren dus geen quizpunt op. De vroegere
+                      inwonersvraag is verwijderd; er wordt geen vraag verzonnen
+                      om toch overal een label te tonen.
                     </p>
                     <p>
                       Quizlabels verschijnen alleen bij plaatsen die in het
-                      gekozen niveau als bestemming kunnen voorkomen. Op de
-                      NL-niveaus zijn dat uitsluitend Nederlandse plaatsen. Daar
-                      gebruiken inwonersvragen de ranges 25.000–50.000,
-                      50.000–100.000, 100.000–250.000 en 250.000+.
+                      gekozen niveau als bestemming kunnen voorkomen en een vaste
+                      vraag hebben. Op de NL-niveaus zijn dat uitsluitend
+                      Nederlandse plaatsen met een vaste vraag.
                     </p>
                     <p>
                       Een beantwoorde plaats krijgt voor de rest van het spel geen
