@@ -1313,12 +1313,16 @@ export default function HelicopterGame() {
                       wetenschappers, kunstenaars en staatslieden die met een
                       plaats verbonden zijn. Boekvragen gaan over auteurs en
                       literaire werken die met een plaats verbonden zijn.
-                      Lekkernijvragen vermijden plaatsnamen en duidelijke
-                      afleidingen daarvan in het antwoord. Bij de toegevoegde
-                      vragen bevat geen enkel antwoord de naam van de
-                      bestemmingsplaats. Voor plaatsen zonder vaste vraag is de
-                      inwonersvraag de fallback. Bij inwonersvragen staan de
-                      antwoordranges van klein naar groot.
+                      Bij alle vaste vragen is gecontroleerd dat geen antwoord
+                      de naam van de bestemmingsplaats, een relevante vertaling
+                      of een duidelijke afleiding bevat. Waar dat eerder wel het
+                      geval was, is de vraag waar mogelijk omgevormd naar
+                      bijvoorbeeld een jaartal, datum, duur, stadion, bouwstijl,
+                      logo of ingrediënten. Dat geldt ook voor evenementen en
+                      lekkernijen.
+                      Voor plaatsen zonder vaste vraag is de inwonersvraag de
+                      fallback. Bij inwonersvragen staan de antwoordranges van
+                      klein naar groot.
                     </p>
                     <p>
                       Quizlabels verschijnen alleen bij plaatsen die in het
