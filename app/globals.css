@@ -461,6 +461,27 @@ body {
   padding-left: 22px;
 }
 
+.heli-scores li.heli-score-new {
+  margin: 4px -6px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: #efedff;
+  outline: 1px solid #a29bfe;
+  list-style-position: inside;
+}
+
+.heli-score-new-label {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #6c5ce7;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .heli-levels {
   display: flex;
   flex-direction: column;

@@ -281,9 +281,11 @@ function pickTarget(
 function TopScores({
   scores,
   title = "🏆 Topscores",
+  newScoreIndex = null,
 }: {
   scores: Score[];
   title?: string;
+  newScoreIndex?: number | null;
 }) {
   return (
     <div className="review heli-scores">
@@ -293,9 +295,15 @@ function TopScores({
       ) : (
         <ol>
           {scores.map((s, i) => (
-            <li key={`${s.name}-${i}`}>
+            <li
+              key={`${s.name}-${i}`}
+              className={i === newScoreIndex ? "heli-score-new" : undefined}
+            >
               <strong>{s.name}</strong> — {s.seconds} seconden · {s.visited}{" "}
               {s.visited === 1 ? "stad" : "steden"} · {s.km} km
+              {i === newScoreIndex && (
+                <span className="heli-score-new-label">Nieuw</span>
+              )}
             </li>
           ))}
         </ol>
@@ -348,6 +356,7 @@ export default function HelicopterGame() {
   const [finalStats, setFinalStats] = useState({ seconds: 0, visited: 0, km: 0 });
   const [playerName, setPlayerName] = useState("");
   const [saved, setSaved] = useState(false);
+  const [newScoreIndex, setNewScoreIndex] = useState<number | null>(null);
   const [showPanel, setShowPanel] = useState(false);
   const [location, setLocation] = useState<LocationInfo | null>(null);
   const [hintsEnabled, setHintsEnabled] = useState(false);
@@ -922,6 +931,7 @@ export default function HelicopterGame() {
       timeMarginRef.current
     );
     setSaved(false);
+    setNewScoreIndex(null);
     setPlayerName("");
     setFinalStats({ seconds: 0, visited: 0, km: 0 });
     setHud({
@@ -964,21 +974,22 @@ export default function HelicopterGame() {
     DIFFICULTIES.find((d) => d.id === scoreTab) ?? DIFFICULTIES[0];
 
   function saveScore() {
+    if (saved || !qualifies) return;
     const name = playerName.trim() || "Anoniem";
-    const nextForLevel = [
-      ...levelScores,
-      {
-        name,
-        seconds: finalStats.seconds,
-        visited: finalStats.visited,
-        km: finalStats.km,
-      },
-    ]
+    const score = {
+      name,
+      seconds: finalStats.seconds,
+      visited: finalStats.visited,
+      km: finalStats.km,
+    };
+    const nextForLevel = [...levelScores, score]
       .sort((a, b) => b.seconds - a.seconds)
       .slice(0, MAX_SCORES);
     const next = { ...scores, [difficulty]: nextForLevel };
+    const savedIndex = nextForLevel.indexOf(score);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setScores(next);
+    setNewScoreIndex(savedIndex >= 0 ? savedIndex : null);
     setSaved(true);
   }
 
@@ -1375,6 +1386,7 @@ export default function HelicopterGame() {
                   <TopScores
                     scores={scores[scoreTab]}
                     title={`🏆 Topscores ${scoreTabLevel.label}`}
+                    newScoreIndex={scoreTab === difficulty ? newScoreIndex : null}
                   />
                 </>
               )}
@@ -1400,7 +1412,13 @@ export default function HelicopterGame() {
               </p>
 
               {qualifies && !saved && (
-                <div className="heli-save">
+                <form
+                  className="heli-save"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    saveScore();
+                  }}
+                >
                   <p>🎉 Dat is een topscore! Onder welke naam?</p>
                   <input
                     value={playerName}
@@ -1408,10 +1426,10 @@ export default function HelicopterGame() {
                     placeholder="Jouw naam"
                     maxLength={20}
                   />
-                  <button className="btn primary" onClick={saveScore}>
+                  <button type="submit" className="btn primary">
                     Sla score op
                   </button>
-                </div>
+                </form>
               )}
               {saved && <p>✅ Score opgeslagen in de topscorelijst!</p>}
               {finalStats.visited === 0 && (
@@ -1424,6 +1442,7 @@ export default function HelicopterGame() {
               <TopScores
                 scores={levelScores}
                 title={`🏆 Topscores ${currentLevel.label}`}
+                newScoreIndex={newScoreIndex}
               />
 
               <div className="round-options">

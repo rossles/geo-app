@@ -18,7 +18,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Rotterdam",
     category: "Voetbal",
     question: "Welke Rotterdamse club speelt in stadion De Kuip?",
-    answers: ["Feyenoord", "Ajax", "PSV", "FC Utrecht"],
+    answers: ["Feyenoord", "Ajax", "PSV", "Sparta"],
     correctIndex: 0,
   },
   {
@@ -32,14 +32,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Londen",
     category: "Monument",
     question: "Welk beroemde klok- en torenmonument staat in Londen?",
-    answers: ["Big Ben", "Eiffeltoren", "Brandenburger Tor", "Colosseum"],
+    answers: ["Big Ben", "Eiffeltoren", "Arc de Triomphe", "Colosseum"],
     correctIndex: 0,
   },
   {
     city: "Parijs",
     category: "Monument",
     question: "Welk monument werd in Parijs gebouwd voor de wereldtentoonstelling van 1889?",
-    answers: ["Eiffeltoren", "Big Ben", "Sagrada Família", "Brandenburger Tor"],
+    answers: ["Eiffeltoren", "Big Ben", "Sagrada Família", "Arc de Triomphe"],
     correctIndex: 0,
   },
   {
@@ -53,7 +53,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Rome",
     category: "Monument",
     question: "Welk antiek amfitheater staat in het centrum van Rome?",
-    answers: ["Colosseum", "Eiffeltoren", "Sagrada Família", "Brandenburger Tor"],
+    answers: ["Colosseum", "Eiffeltoren", "Sagrada Família", "Arc de Triomphe"],
     correctIndex: 0,
   },
   {
@@ -88,7 +88,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Wenen",
     category: "Monument",
     question: "Welk barokke zomerpaleis staat in Wenen?",
-    answers: ["Slot Schönbrunn", "Slot Neuschwanstein", "Paleis van Versailles", "Praagse Burcht"],
+    answers: ["Slot Schönbrunn", "Slot Neuschwanstein", "Palacio Real", "Buckingham Palace"],
     correctIndex: 0,
   },
   {
@@ -214,7 +214,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Tilburg",
     category: "Voetbal",
     question: "Welke club speelt in het Koning Willem II Stadion in Tilburg?",
-    answers: ["Willem II", "NAC Breda", "PSV", "FC Utrecht"],
+    answers: ["Willem II", "NAC", "PSV", "Sparta"],
     correctIndex: 0,
   },
   {
@@ -228,7 +228,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Enschede",
     category: "Voetbal",
     question: "Welke club speelt in De Grolsch Veste in Enschede?",
-    answers: ["FC Twente", "Heracles Almelo", "PSV", "NAC Breda"],
+    answers: ["FC Twente", "Heracles", "PSV", "NAC"],
     correctIndex: 0,
   },
   {
@@ -242,7 +242,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Apeldoorn",
     category: "Monument",
     question: "Welk paleis staat in Apeldoorn?",
-    answers: ["Paleis Het Loo", "Paleis Noordeinde", "Huis ten Bosch", "Paleis Soestdijk"],
+    answers: ["Paleis Het Loo", "Paleis Noordeinde", "Huis ten Bosch", "Paleis op de Dam"],
     correctIndex: 0,
   },
   {
@@ -262,8 +262,8 @@ export const curatedQuestions: QuizQuestion[] = [
   {
     city: "Zaanstad",
     category: "Monument",
-    question: "Welke historische molenwijk ligt in Zaanstad?",
-    answers: ["Zaanse Schans", "Kinderdijk", "Giethoorn", "Keukenhof"],
+    question: "Waar is de Zaanse Schans in Zaanstad vooral om bekend?",
+    answers: ["Historische molens", "Historische scheepswerven", "Middeleeuwse kastelen", "Moderne wolkenkrabbers"],
     correctIndex: 0,
   },
   {
@@ -788,7 +788,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Parijs",
     category: "Geschiedenis",
     question: "Welke gebeurtenis vond op 14 juli 1789 in Parijs plaats?",
-    answers: ["Bestorming van de Bastille", "Kroning van Napoleon", "Slag bij Waterloo", "Val van de Berlijnse Muur"],
+    answers: ["Bestorming van de Bastille", "Kroning van Napoleon", "Slag op 18 juni 1815", "Val van het communisme"],
     correctIndex: 0,
   },
   {
@@ -802,7 +802,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Londen",
     category: "Geschiedenis",
     question: "Hoe wordt de ramp genoemd die in 1666 grote delen van Londen verwoestte?",
-    answers: ["Grote Brand", "Grote Plaag", "Slag bij Hastings", "Kroning van Elizabeth II"],
+    answers: ["Grote Brand", "Grote Plaag", "Slag op 14 oktober 1066", "Kroning van Elizabeth II"],
     correctIndex: 0,
   },
   {
@@ -816,7 +816,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Praag",
     category: "Geschiedenis",
     question: "Welke vreedzame revolutie vond in 1989 in Tsjecho-Slowakije plaats?",
-    answers: ["Fluwelen Revolutie", "Hongaarse Opstand", "Oktoberrevolutie", "Val van de Berlijnse Muur"],
+    answers: ["Fluwelen Revolutie", "Hongaarse Opstand", "Oktoberrevolutie", "Val van het communisme"],
     correctIndex: 0,
   },
   {
@@ -865,28 +865,28 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Istanbul",
     category: "Geschiedenis",
     question: "Welke gebeurtenis in 1453 in het huidige Istanbul maakte een einde aan het Byzantijnse Rijk?",
-    answers: ["Val van Constantinopel", "Val van Rome", "Slag bij Hastings", "Bestorming van de Bastille"],
+    answers: ["Val van Constantinopel", "Kroning van Karel de Grote", "Slag op 14 oktober 1066", "Bestorming van de Bastille"],
     correctIndex: 0,
   },
   {
     city: "Moskou",
     category: "Geschiedenis",
     question: "Hoe wordt de ramp genoemd die in 1812 met de terugtocht van Napoleon uit Moskou wordt verbonden?",
-    answers: ["Grote Brand", "Slag bij Stalingrad", "Oktoberrevolutie", "Val van de Berlijnse Muur"],
+    answers: ["Grote Brand", "Grote Overstroming", "Oktoberrevolutie", "Val van het communisme"],
     correctIndex: 0,
   },
   {
     city: "Sint-Petersburg",
     category: "Geschiedenis",
-    question: "Welke belegering duurde van 1941 tot 1944 in Leningrad, het huidige Sint-Petersburg?",
-    answers: ["Beleg van Leningrad", "Beleg van Stalingrad", "Beleg van Antwerpen", "Beleg van Maastricht"],
+    question: "In welke jaren vond de belegering van Leningrad plaats, in het huidige Sint-Petersburg?",
+    answers: ["1941–1944", "1939–1942", "1942–1945", "1940–1943"],
     correctIndex: 0,
   },
   {
     city: "Madrid",
     category: "Geschiedenis",
     question: "Welke opstand vond op 2 mei 1808 in Madrid plaats tegen de Franse bezetting?",
-    answers: ["Opstand van 2 mei", "Bestorming van de Bastille", "Slag bij Waterloo", "Val van de Berlijnse Muur"],
+    answers: ["Opstand van 2 mei", "Bestorming van de Bastille", "Slag op 18 juni 1815", "Val van het communisme"],
     correctIndex: 0,
   },
   {
@@ -900,7 +900,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Hamburg",
     category: "Geschiedenis",
     question: "Hoe wordt de ramp genoemd die in 1842 grote delen van Hamburg verwoestte?",
-    answers: ["Grote Brand", "Aardbeving van Lissabon", "Grote Plaag", "Overstroming van Florence"],
+    answers: ["Grote Brand", "Grote Aardbeving", "Grote Plaag", "Grote Overstroming"],
     correctIndex: 0,
   },
   {
@@ -914,14 +914,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Boekarest",
     category: "Geschiedenis",
     question: "Welke revolutie bereikte in december 1989 Boekarest en maakte een einde aan het regime van Ceaușescu?",
-    answers: ["Roemeense Revolutie", "Fluwelen Revolutie", "Val van de Berlijnse Muur", "Oktoberrevolutie"],
+    answers: ["Roemeense Revolutie", "Fluwelen Revolutie", "Val van het communisme", "Oktoberrevolutie"],
     correctIndex: 0,
   },
   {
     city: "Boedapest",
     category: "Geschiedenis",
     question: "Welke opstand vond in 1956 in Boedapest plaats?",
-    answers: ["Hongaarse Opstand", "Praagse Lente", "Paasopstand", "Opstand van Warschau"],
+    answers: ["Hongaarse Opstand", "Hervormingen van 1968", "Paasopstand", "Opstand van 1944"],
     correctIndex: 0,
   },
   {
@@ -935,7 +935,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "München",
     category: "Geschiedenis",
     question: "Welke mislukte staatsgreep vond in 1923 in München plaats?",
-    answers: ["Bierkellerputsch", "Mars op Rome", "Oktoberrevolutie", "Fluwelen Revolutie"],
+    answers: ["Bierkellerputsch", "Kapp-putsch", "Oktoberrevolutie", "Fluwelen Revolutie"],
     correctIndex: 0,
   },
   {
@@ -984,7 +984,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Helsinki",
     category: "Geschiedenis",
     question: "Welke gebeurtenis in 1917 maakte Finland onafhankelijk van Rusland?",
-    answers: ["Finse onafhankelijkheidsverklaring", "Vrede van Tartu", "Verdrag van Brest-Litovsk", "Val van de Berlijnse Muur"],
+    answers: ["Finse onafhankelijkheidsverklaring", "Finse Burgeroorlog", "Oktoberrevolutie", "Val van het communisme"],
     correctIndex: 0,
   },
   {
@@ -1005,7 +1005,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Leipzig",
     category: "Geschiedenis",
     question: "Hoe worden de demonstraties in 1989 in Leipzig genoemd die een belangrijke rol speelden in de val van het communisme in de DDR?",
-    answers: ["Montagsdemonstraties", "Praagse Lente", "Hongaarse Opstand", "Bierkellerputsch"],
+    answers: ["Montagsdemonstraties", "Hervormingen van 1968", "Hongaarse Opstand", "Bierkellerputsch"],
     correctIndex: 0,
   },
   {
@@ -1039,8 +1039,8 @@ export const curatedQuestions: QuizQuestion[] = [
   {
     city: "Bratislava",
     category: "Geschiedenis",
-    question: "Welke vrede werd in 1805 in Presburg, het huidige Bratislava, gesloten?",
-    answers: ["Vrede van Presburg (1805)", "Vrede van Utrecht", "Vrede van Nijmegen", "Vrede van Westfalen"],
+    question: "In welk jaar werd de Vrede van Presburg in het huidige Bratislava gesloten?",
+    answers: ["1805", "1713", "1679", "1648"],
     correctIndex: 0,
   },
   {
@@ -1060,8 +1060,8 @@ export const curatedQuestions: QuizQuestion[] = [
   {
     city: "Belfast",
     category: "Geschiedenis",
-    question: "Welk akkoord werd in 1998 in Belfast gesloten?",
-    answers: ["Goede Vrijdagsakkoord", "Verdrag van Maastricht", "Verdrag van Rome", "Vrede van Utrecht"],
+    question: "Naar welke christelijke feestdag is het akkoord van 1998 in Belfast genoemd?",
+    answers: ["Goede Vrijdag", "Pasen", "Hemelvaart", "Pinksteren"],
     correctIndex: 0,
   },
   {
@@ -1075,7 +1075,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Palermo",
     category: "Geschiedenis",
     question: "Welke opstand begon in 1282 in Palermo?",
-    answers: ["Siciliaanse Vespers", "Paasopstand", "Opstand van Warschau", "Fluwelen Revolutie"],
+    answers: ["Siciliaanse Vespers", "Paasopstand", "Opstand van 1944", "Fluwelen Revolutie"],
     correctIndex: 0,
   },
   {
@@ -1271,7 +1271,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Berlijn",
     category: "Geschiedenis",
     question: "Welke opstand in 1953 werd in Berlijn en andere DDR-steden neergeslagen?",
-    answers: ["Opstand van 17 juni 1953", "Hongaarse Opstand", "Praagse Lente", "Fluwelen Revolutie"],
+    answers: ["Opstand van 17 juni 1953", "Hongaarse Opstand", "Hervormingen van 1968", "Fluwelen Revolutie"],
     correctIndex: 0,
   },
   {
@@ -1299,7 +1299,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Amsterdam",
     category: "Geschiedenis",
     question: "Welke periode van ernstige voedselschaarste in 1944 en 1945 wordt met Amsterdam en West-Nederland verbonden?",
-    answers: ["Hongerwinter", "Beleg van Leningrad", "Grote Hongersnood", "Vuurwerkramp in Enschede"],
+    answers: ["Hongerwinter", "Hongersnood in 1932", "Grote Hongersnood", "Vuurwerkramp in 2000"],
     correctIndex: 0,
   },
   {
@@ -1334,7 +1334,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Nijmegen",
     category: "Geschiedenis",
     question: "Welke militaire operatie in 1944 wordt met Nijmegen en Arnhem verbonden?",
-    answers: ["Operatie Market Garden", "Slag bij Waterloo", "Operatie Barbarossa", "D-day"],
+    answers: ["Operatie Market Garden", "Operatie Overlord", "Operatie Barbarossa", "D-day"],
     correctIndex: 0,
   },
   {
@@ -1348,7 +1348,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Sint-Petersburg",
     category: "Geschiedenis",
     question: "Welke revolutie begon in februari 1917 in Petrograd, het huidige Sint-Petersburg?",
-    answers: ["Februarirevolutie", "Oktoberrevolutie", "Fluwelen Revolutie", "Praagse Lente"],
+    answers: ["Februarirevolutie", "Oktoberrevolutie", "Fluwelen Revolutie", "Hervormingen van 1968"],
     correctIndex: 0,
   },
   {
@@ -1369,7 +1369,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Oslo",
     category: "Geschiedenis",
     question: "Welke gebeurtenis in 1905 maakte Noorwegen onafhankelijk van Zweden?",
-    answers: ["Ontbinding van de unie tussen Noorwegen en Zweden", "Oorlog tussen Noorwegen en Zweden", "Finse onafhankelijkheidsverklaring", "Val van de Berlijnse Muur"],
+    answers: ["Ontbinding van de unie tussen Noorwegen en Zweden", "Oorlog tussen Noorwegen en Zweden", "Finse onafhankelijkheidsverklaring", "Val van het communisme"],
     correctIndex: 0,
   },
   {
@@ -1985,7 +1985,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "München",
     category: "Drank",
     question: "Welk biermerk komt uit München?",
-    answers: ["Paulaner", "Heineken", "Carlsberg", "Berliner Kindl"],
+    answers: ["Paulaner", "Heineken", "Carlsberg", "Spaten"],
     correctIndex: 0,
   },
   {
@@ -2153,7 +2153,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Metz",
     category: "Monument",
     question: "Welke gotische kathedraal staat in Metz?",
-    answers: ["Kathedraal Saint-Étienne", "Notre-Dame van Parijs", "Kathedraal van Straatsburg", "Kathedraal van Reims"],
+    answers: ["Kathedraal Saint-Étienne", "Kathedraal Notre-Dame", "Kathedraal Saint-Sernin", "Basiliek Sacré-Cœur"],
     correctIndex: 0,
   },
   {
@@ -2216,14 +2216,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Porto",
     category: "Drank",
     question: "Welke versterkte wijn is vernoemd naar Porto?",
-    answers: ["Portwijn", "Sherry", "Madeira", "Marsala"],
+    answers: ["Portwijn", "Sherry", "Madeira", "Commandaria"],
     correctIndex: 0,
   },
   {
     city: "Braga",
     category: "Monument",
     question: "Welk heiligdom met een indrukwekkende trap ligt bij Braga?",
-    answers: ["Bom Jesus do Monte", "Sanctuarium van Fátima", "Mosteiro da Batalha", "Palácio de Pena"],
+    answers: ["Bom Jesus do Monte", "Sanctuarium van de Heilige Trap", "Mosteiro da Batalha", "Palácio de Pena"],
     correctIndex: 0,
   },
   {
@@ -2265,21 +2265,21 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Bergen (Noorwegen)",
     category: "Voetbal",
     question: "Welke Noorse voetbalclub komt uit Bergen?",
-    answers: ["SK Brann", "Rosenborg BK", "Viking FK", "Lillestrøm SK"],
+    answers: ["SK Brann", "Rosenborg BK", "Viking FK", "Strømsgodset"],
     correctIndex: 0,
   },
   {
     city: "Trondheim",
     category: "Monument",
     question: "Welke kathedraal is het belangrijkste historische gebouw van Trondheim?",
-    answers: ["Nidarosdom", "St. Paul’s Cathedral", "Westminster Abbey", "Kölner Dom"],
+    answers: ["Nidarosdom", "St. Paul’s Cathedral", "Westminster Abbey", "Sint-Pieterskathedraal"],
     correctIndex: 0,
   },
   {
     city: "Trondheim",
     category: "Voetbal",
     question: "Welke succesvolle Noorse voetbalclub komt uit Trondheim?",
-    answers: ["Rosenborg BK", "SK Brann", "Viking FK", "Molde FK"],
+    answers: ["Rosenborg BK", "SK Brann", "Viking FK", "Odd"],
     correctIndex: 0,
   },
   {
@@ -2321,7 +2321,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Brno",
     category: "Monument",
     question: "Welk historisch kasteel domineert samen met de Petrov-kathedraal het stadsbeeld van Brno?",
-    answers: ["Špilberk", "Praagse Burcht", "Český Krumlov", "Karlštejn"],
+    answers: ["Špilberk", "Neuschwanstein", "Hohenzollern", "Burg Eltz"],
     correctIndex: 0,
   },
   {
@@ -2342,7 +2342,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Pilsen",
     category: "Drank",
     question: "Welk biermerk uit Pilsen wordt beschouwd als het oorspronkelijke pilsener?",
-    answers: ["Pilsner Urquell", "Budweiser Budvar", "Staropramen", "Krušovice"],
+    answers: ["Pilsner Urquell", "Gambrinus", "Staropramen", "Kozel"],
     correctIndex: 0,
   },
   {
@@ -2363,7 +2363,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Innsbruck",
     category: "Monument",
     question: "Welk bekend gebouw in Innsbruck is versierd met duizenden vergulde koperen tegels?",
-    answers: ["Goldenes Dachl", "Zytglogge", "Kölner Dom", "Brandenburger Tor"],
+    answers: ["Goldenes Dachl", "Zytglogge", "Sint-Pieterskathedraal", "Poort van Hadrianus"],
     correctIndex: 0,
   },
   {
@@ -2384,7 +2384,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Bern",
     category: "Monument",
     question: "Welke middeleeuwse klokkentoren staat in de oude binnenstad van Bern?",
-    answers: ["Zytglogge", "Big Ben", "Praagse astronomische klok", "Glockenspiel van München"],
+    answers: ["Zytglogge", "Big Ben", "Astronomische klok", "Glockenspiel"],
     correctIndex: 0,
   },
   {
@@ -2404,8 +2404,8 @@ export const curatedQuestions: QuizQuestion[] = [
   {
     city: "Gdańsk",
     category: "Geschiedenis",
-    question: "Waar vond op 1 september 1939 bij Gdańsk een van de eerste gevechten van de Tweede Wereldoorlog plaats?",
-    answers: ["Westerplatte", "Normandië", "Duinkerke", "Stalingrad"],
+    question: "Op welke datum vond bij Gdańsk een van de eerste gevechten van de Tweede Wereldoorlog plaats?",
+    answers: ["1 september 1939", "1 juni 1939", "1 september 1940", "1 september 1938"],
     correctIndex: 0,
   },
   {
@@ -2475,7 +2475,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Pamplona",
     category: "Voetbal",
     question: "Welke Navarrese voetbalclub komt uit Pamplona?",
-    answers: ["Osasuna", "Real Madrid", "FC Barcelona", "Athletic Bilbao"],
+    answers: ["Osasuna", "Real Betis", "Real Sociedad", "Athletic"],
     correctIndex: 0,
   },
   {
@@ -2496,7 +2496,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Split",
     category: "Monument",
     question: "Rond welk Romeinse paleis is de historische kern van Split gebouwd?",
-    answers: ["Paleis van Diocletianus", "Paleis van Versailles", "Alhambra", "Palazzo Ducale"],
+    answers: ["Paleis van Diocletianus", "Palacio Real", "Alhambra", "Palazzo Ducale"],
     correctIndex: 0,
   },
   {
@@ -2552,7 +2552,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Gaziantep",
     category: "Monument",
     question: "Welk museum in Gaziantep herbergt mozaïeken uit de antieke stad Zeugma?",
-    answers: ["Zeugma Mozaïekmuseum", "Istanbul Archeologisch Museum", "Bardo Museum", "British Museum"],
+    answers: ["Zeugma Mozaïekmuseum", "Nationaal Archeologisch Museum", "Nationaal museum", "British Museum"],
     correctIndex: 0,
   },
   {
@@ -2566,7 +2566,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Antalya",
     category: "Monument",
     question: "Welke Romeinse poort is een bekende bezienswaardigheid in Antalya?",
-    answers: ["Poort van Hadrianus", "Brandenburger Tor", "Poort van Ishtar", "Arc de Triomphe"],
+    answers: ["Poort van Hadrianus", "Middeleeuwse stadspoort", "Poort van Ishtar", "Arc de Triomphe"],
     correctIndex: 0,
   },
   {
@@ -2587,7 +2587,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Gomel",
     category: "Monument",
     question: "Welk paleis- en parkensemble ligt aan de oever van de Sozh in Gomel?",
-    answers: ["Paleis van Roemjantsev en Paskevitsj", "Paleis van Schönbrunn", "Paleis van Peterhof", "Paleis van Versailles"],
+    answers: ["Paleis van Roemjantsev en Paskevitsj", "Paleis van Schönbrunn", "Paleis Het Loo", "Paleis Noordeinde"],
     correctIndex: 0,
   },
   {
@@ -2629,7 +2629,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Pécs",
     category: "Monument",
     question: "Welke Romeinse bezienswaardigheid in Pécs staat sinds 2000 op de Unesco-werelderfgoedlijst?",
-    answers: ["Vroegchristelijke necropolis", "Catacomben van Rome", "Catacomben van Parijs", "Pantheon"],
+    answers: ["Vroegchristelijke necropolis", "Aquaduct", "Amfitheater", "Pantheon"],
     correctIndex: 0,
   },
   {
@@ -2650,7 +2650,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Düsseldorf",
     category: "Drank",
     question: "Welk biermerk is verbonden met de Düsseldorfse altbiertraditie sinds 1848?",
-    answers: ["Füchschen", "Früh", "Dortmunder Union", "Binding"],
+    answers: ["Füchschen", "Früh", "Uerige", "Binding"],
     correctIndex: 0,
   },
   {
@@ -3329,7 +3329,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Heerenveen",
     category: "Sport",
     question: "Welk overdekt schaatsstadion in Heerenveen organiseert regelmatig internationale schaatstoernooien?",
-    answers: ["Thialf", "De Uithof", "IJsbaan Haarlem", "Kardinge"],
+    answers: ["Thialf", "De Uithof", "De Scheg", "Kardinge"],
     correctIndex: 0,
   },
   {
@@ -3406,7 +3406,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Edinburgh",
     category: "Festivals en evenementen",
     question: "Welke festivalnaam is verbonden aan het grote jaarlijkse kunstfestival in Edinburgh?",
-    answers: ["Fringe", "Glastonbury", "Coachella", "Lowlands"],
+    answers: ["Fringe", "Parkpop", "Pinkpop", "Lowlands"],
     correctIndex: 0,
   },
   {
@@ -3420,7 +3420,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Amsterdam",
     category: "Festivals en evenementen",
     question: "Welk festival in Amsterdam is gespecialiseerd in documentaires?",
-    answers: ["IDFA", "Nederlands Film Festival", "Berlinale", "Sundance"],
+    answers: ["IDFA", "Nederlands Film Festival", "Cinedans", "Movies that Matter"],
     correctIndex: 0,
   },
   {
@@ -3462,14 +3462,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Waalwijk",
     category: "Voetbal",
     question: "In welk stadion speelt RKC Waalwijk zijn thuiswedstrijden?",
-    answers: ["Mandemakers Stadion", "Asito Stadion", "Fortuna Sittard Stadion", "Abe Lenstra Stadion"],
+    answers: ["Mandemakers Stadion", "Asito Stadion", "De Koel", "Abe Lenstra Stadion"],
     correctIndex: 0,
   },
   {
     city: "Genua",
     category: "Monument",
     question: "Welke historische vuurtoren is een van de herkenningspunten van Genua?",
-    answers: ["Lanterna", "Toren van Hercules", "Pharos van Alexandrië", "Vuurtoren van Cordouan"],
+    answers: ["Lanterna", "Toren van Hercules", "De Grote Vuurtoren", "Smeaton’s Tower"],
     correctIndex: 0,
   },
   {
@@ -3553,7 +3553,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Marseille",
     category: "Lekkernij",
     question: "Welke traditionele vissoep is een specialiteit uit Marseille?",
-    answers: ["Bouillabaisse", "Ratatouille", "Ragù alla bolognese", "Cioppino"],
+    answers: ["Bouillabaisse", "Ratatouille", "Ragù classico", "Cioppino"],
     correctIndex: 0,
   },
   {
@@ -3833,14 +3833,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Bochum",
     category: "Monument",
     question: "Welk museum in Bochum is gewijd aan de geschiedenis van de mijnbouw?",
-    answers: ["Deutsches Bergbau-Museum", "Deutsches Museum", "Zeche Zollverein", "Technikmuseum Speyer"],
+    answers: ["Deutsches Bergbau-Museum", "Deutsches Museum", "Zeche Zollverein", "Technikmuseum"],
     correctIndex: 0,
   },
   {
     city: "Bielefeld",
     category: "Monument",
     question: "Welk kasteel is het middeleeuwse herkenningspunt van Bielefeld?",
-    answers: ["Sparrenburg", "Hohensalzburg", "Neuschwanstein", "Slot Heidelberg"],
+    answers: ["Sparrenburg", "Hohenzollern", "Neuschwanstein", "Burg Eltz"],
     correctIndex: 0,
   },
   {
@@ -3875,7 +3875,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Gelsenkirchen",
     category: "Voetbal",
     question: "Welke club speelt in de Veltins-Arena in Gelsenkirchen?",
-    answers: ["Schalke 04", "Borussia Dortmund", "VfL Bochum", "Fortuna Düsseldorf"],
+    answers: ["Schalke 04", "Bayer 04", "Werder", "Eintracht"],
     correctIndex: 0,
   },
   {
@@ -3889,14 +3889,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Kiel",
     category: "Geschiedenis",
     question: "Welk kanaal heeft in Kiel-Holtenau een van zijn twee uiteinden?",
-    answers: ["Noord-Oostzeekanaal", "Dortmund-Eemskanaal", "Main-Donaukanaal", "Mittellandkanaal"],
+    answers: ["Noord-Oostzeekanaal", "Julianakanaal", "Main-Donaukanaal", "Mittellandkanaal"],
     correctIndex: 0,
   },
   {
     city: "Chemnitz",
     category: "Geschiedenis",
-    question: "Welke naam droeg Chemnitz van 1953 tot 1990?",
-    answers: ["Karl-Marx-Stad", "Stalingrad", "Leningrad", "Ho Chi Minhstad"],
+    question: "Naar welke persoon was de voormalige naam Karl-Marx-Stad van Chemnitz genoemd?",
+    answers: ["Karl Marx", "Friedrich Engels", "Vladimir Lenin", "Josef Stalin"],
     correctIndex: 0,
   },
   {
@@ -3945,7 +3945,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Kassel",
     category: "Festivals en evenementen",
     question: "Welke kunsttentoonstelling vindt doorgaans elke vijf jaar in Kassel plaats?",
-    answers: ["documenta", "Biënnale van Venetië", "Triënnale van Milaan", "Skulptur Projekte"],
+    answers: ["documenta", "Kunstbiënnale", "Designetriënnale", "Skulptur Projekte"],
     correctIndex: 0,
   },
   {
@@ -3980,14 +3980,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Emmen",
     category: "Park",
     question: "Welk dierenpark in Emmen is bekend om zijn thematische onderdelen?",
-    answers: ["Wildlands", "Artis", "Diergaarde Blijdorp", "Safaripark Beekse Bergen"],
+    answers: ["Wildlands", "Artis", "Diergaarde Blijdorp", "Ouwehands Dierenpark"],
     correctIndex: 0,
   },
   {
     city: "Sittard-Geleen",
     category: "Voetbal",
     question: "Welke club speelt in het stadion in Sittard dat sinds 2014 haar naam draagt?",
-    answers: ["Fortuna", "Roda JC", "VVV-Venlo", "MVV"],
+    answers: ["Fortuna", "Roda JC", "VVV", "MVV"],
     correctIndex: 0,
   },
   {
@@ -4000,8 +4000,8 @@ export const curatedQuestions: QuizQuestion[] = [
   {
     city: "Hoofddorp",
     category: "Geschiedenis",
-    question: "Welke internationale luchthaven ligt direct bij Hoofddorp?",
-    answers: ["Schiphol", "Eindhoven Airport", "Rotterdam The Hague Airport", "Groningen Airport Eelde"],
+    question: "Welke IATA-code hoort bij de internationale luchthaven direct bij Hoofddorp?",
+    answers: ["AMS", "EIN", "RTM", "GRQ"],
     correctIndex: 0,
   },
   {
@@ -4050,7 +4050,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Reims",
     category: "Monument",
     question: "Welke kathedraal in Reims was traditioneel de kroningskerk van de Franse koningen?",
-    answers: ["Notre-Dame", "Sacré-Cœur", "Saint-Denis", "Saint-Paul"],
+    answers: ["Notre-Dame", "Sacré-Cœur", "Saint-Sernin", "Saint-Paul"],
     correctIndex: 0,
   },
   {
@@ -4078,7 +4078,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Dijon",
     category: "Monument",
     question: "Welk paleis in Dijon herbergt het Museum voor Schone Kunsten?",
-    answers: ["Paleis van de Hertogen", "Paleis van Versailles", "Paleis van Fontainebleau", "Paleis van de Pausen"],
+    answers: ["Paleis van de Hertogen", "Paleis Het Loo", "Paleis Noordeinde", "Paleis van de Pausen"],
     correctIndex: 0,
   },
   {
@@ -4120,7 +4120,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Brest",
     category: "Monument",
     question: "Welk oceanarium in Brest is een belangrijke mariene attractie?",
-    answers: ["Océanopolis", "Nausicaá", "Aquarium van Barcelona", "Sea Life"],
+    answers: ["Océanopolis", "Nausicaá", "Oceanografic", "Sea Life"],
     correctIndex: 0,
   },
   {
@@ -4204,14 +4204,14 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Vigo",
     category: "Voetbal",
     question: "Welke club speelt in stadion Balaídos in Vigo?",
-    answers: ["Celta", "Deportivo La Coruña", "Real Sociedad", "Athletic Bilbao"],
+    answers: ["Celta", "Deportivo", "Real Sociedad", "Athletic"],
     correctIndex: 0,
   },
   {
     city: "Granada",
     category: "Monument",
     question: "Welk paleizencomplex in Granada staat op de Unesco-werelderfgoedlijst?",
-    answers: ["Alhambra", "Alcázar van Sevilla", "Palacio Real", "Aljafería"],
+    answers: ["Alhambra", "Real Alcázar", "Palacio Real", "Aljafería"],
     correctIndex: 0,
   },
   {
@@ -4316,7 +4316,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Novi Sad",
     category: "Monument",
     question: "Welk fort in Novi Sad domineert de oever van de Donau?",
-    answers: ["Petrovaradin", "Kalemegdan", "Spandau", "Hohensalzburg"],
+    answers: ["Petrovaradin", "Kalemegdan", "Hohenzollern", "Neuschwanstein"],
     correctIndex: 0,
   },
   {
@@ -4365,7 +4365,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Essen",
     category: "Monument",
     question: "Welke voormalige steenkoolmijn in Essen staat op de Unesco-werelderfgoedlijst?",
-    answers: ["Zeche Zollverein", "Zeche Zollern", "Deutsches Bergbau-Museum", "Völklinger Hütte"],
+    answers: ["Zeche Zollverein", "Zeche Zollern", "Deutsches Bergbau-Museum", "Zeche Nachtigall"],
     correctIndex: 0,
   },
   {
@@ -4476,8 +4476,8 @@ export const curatedQuestions: QuizQuestion[] = [
   {
     city: "Hamburg",
     category: "Architectuur",
-    question: "Welk pakhuisdistrict in Hamburg staat op de Unesco-werelderfgoedlijst?",
-    answers: ["Speicherstadt", "HafenCity", "Altona", "Wilhelmsburg"],
+    question: "Waar staat de Speicherstadt in Hamburg om bekend?",
+    answers: ["Historische pakhuizen", "Wolkenkrabbers", "Middeleeuwse kastelen", "Moderne woonwijken"],
     correctIndex: 0,
   },
   {
@@ -4540,7 +4540,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Hannover",
     category: "Park",
     question: "Welke tuinen in Hannover zijn beroemd om hun barokke aanleg?",
-    answers: ["Herrenhausen", "Sanssouci", "Schönbrunn", "Versailles"],
+    answers: ["Herrenhausen", "Sanssouci", "Schönbrunn", "Villa d’Este"],
     correctIndex: 0,
   },
   {
@@ -4596,7 +4596,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Vilnius",
     category: "Monument",
     question: "Welke toren in Vilnius is een herkenningspunt van de oude binnenstad?",
-    answers: ["Gediminastoren", "Kasteel van Trakai", "Sint-Annakerk", "Poort van Dageraad"],
+    answers: ["Gediminastoren", "Neuschwanstein", "Sint-Annakerk", "Poort van Dageraad"],
     correctIndex: 0,
   },
   {
@@ -4631,7 +4631,7 @@ export const curatedQuestions: QuizQuestion[] = [
     city: "Toulouse",
     category: "Monument",
     question: "Welke basiliek in Toulouse is de grootste romaanse kerk van Frankrijk en een bedevaartplaats op de route naar Santiago de Compostela?",
-    answers: ["Saint-Sernin", "Saint-Étienne", "Notre-Dame", "Sacré-Cœur"],
+    answers: ["Saint-Sernin", "Saint-Pierre", "Notre-Dame", "Sacré-Cœur"],
     correctIndex: 0,
   },
   {
