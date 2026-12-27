@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GeoSpellen - Leer de wereld spelenderwijs",
-  description: "Verzamel van geografische spelletjes: vlaggen en hoofdsteden raden.",
+  title: "Helikoptervlucht - Vlieg boven Europa",
+  description:
+    "Bestuur een helikopter boven Europa en vlieg zo lang mogelijk van stad naar stad.",
 };
 
 export default function RootLayout({
